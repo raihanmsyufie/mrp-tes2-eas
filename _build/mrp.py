@@ -1,0 +1,249 @@
+"""Mesin MRP untuk panduan Tes 2 dan EAS MRP.
+Menghitung catatan MRP per barang sekaligus jejak langkah sel demi sel untuk engine web."""
+import math
+
+BARIS = ["GR", "SR", "OH", "NR", "POR", "POL"]
+LABEL = {
+    "GR": "Kebutuhan bruto",
+    "SR": "Penerimaan terjadwal",
+    "OH": "Persediaan di tangan",
+    "NR": "Kebutuhan neto",
+    "POR": "Penerimaan pesanan terencana",
+    "POL": "Pengiriman pesanan terencana",
+}
+LABEL_BRUTO = {"GR": "Tanggal dibutuhkan", "POL": "Tanggal pengiriman pesanan"}
+
+
+def rb(x):
+    """angka gaya Indonesia, ribuan titik, desimal koma"""
+    if x is None:
+        return ""
+    if abs(x - round(x)) < 1e-9:
+        s = f"{int(round(x)):,}".replace(",", ".")
+    else:
+        s = f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".").rstrip("0").rstrip(",")
+    return s.replace("-", "−")
+
+
+def lot_teks(lot):
+    if lot[0] == "lfl":
+        return "LFL"
+    return f"kelipatan {rb(lot[1])}"
+
+
+def terapkan_lot(nr, lot):
+    if lot[0] == "lfl":
+        return nr
+    q = lot[1]
+    return math.ceil(nr / q - 1e-9) * q
+
+
+def level(items, akar):
+    lv = {k: 0 for k in akar}
+    ubah = True
+    while ubah:
+        ubah = False
+        for k, it in items.items():
+            for a, _ in it.get("anak", []):
+                if k in lv and lv.get(a, -1) < lv[k] + 1:
+                    lv[a] = lv[k] + 1
+                    ubah = True
+    return lv
+
+
+def induk_dari(items):
+    ind = {k: [] for k in items}
+    for k, it in items.items():
+        for a, q in it.get("anak", []):
+            ind[a].append((k, q))
+    return ind
+
+
+def hitung(P, bruto=False):
+    """P: dict(minggu, items, jpi). items: kode -> dict(nama, lt, lot, oh, sr{t:q}, ss, anak[(kode,q)]).
+    bruto=True: abaikan persediaan, penerimaan terjadwal, ukuran lot (rencana kebutuhan bruto)."""
+    N = P["minggu"]
+    items = P["items"]
+    akar = list(P["jpi"].keys())
+    lv = level(items, akar)
+    urut = sorted(items.keys(), key=lambda k: (lv[k], list(items).index(k)))
+    ind = induk_dari(items)
+    H = {}
+    langkah = []
+    pd_ada = False
+
+    def sel(k, r, t):
+        return f"{k}-{r}-{t}"
+
+    for k in urut:
+        it = items[k]
+        lt = it["lt"]
+        lot = ("lfl",) if bruto else it.get("lot", ("lfl",))
+        oh0 = 0 if bruto else it.get("oh", 0)
+        sr = {} if bruto else it.get("sr", {})
+        ss = 0 if bruto else it.get("ss", 0)
+        GR = [0] * (N + 1); SR = [0] * (N + 1); OH = [0] * (N + 1); NR = [0] * (N + 1); POR = [0] * (N + 1)
+        POL = {}
+        OH[0] = oh0
+        src_gr = {t: [] for t in range(N + 1)}
+        ket_gr = {t: [] for t in range(N + 1)}
+        for t in range(1, N + 1):
+            if k in P["jpi"] and P["jpi"][k].get(t):
+                GR[t] += P["jpi"][k][t]
+                ket_gr[t].append(f"pesanan {rb(P['jpi'][k][t])} {it['nama'].lower()} di minggu {t} (dari jadwal induk)")
+            for (p, q) in ind[k]:
+                v = H[p]["POL"].get(t, 0)
+                if v:
+                    GR[t] += q * v
+                    src_gr[t].append(sel(p, "POL", t))
+                    ket_gr[t].append(f"{rb(q)} × pengiriman pesanan {items[p]['nama'].lower()} minggu {t} ({rb(v)}) = {rb(q*v)}")
+            SR[t] = sr.get(t, 0)
+            avail = OH[t - 1] + SR[t]
+            need = GR[t] + ss - avail
+            if need > 0:
+                NR[t] = need
+                POR[t] = terapkan_lot(need, lot)
+            OH[t] = avail + POR[t] - GR[t]
+            if POR[t]:
+                tl = t - lt
+                if tl < 1:
+                    pd_ada = True
+                    tl = 0
+                POL[tl] = POL.get(tl, 0) + POR[t]
+        H[k] = dict(GR=GR, SR=SR, OH=OH, NR=NR, POR=POR, POL=POL, lv=lv[k])
+
+        # ---------- jejak langkah ----------
+        nama = it["nama"]
+        info = f"level {lv[k]}, waktu tunggu {lt} minggu"
+        if not bruto:
+            info += f", ukuran lot {lot_teks(lot)}, persediaan awal {rb(oh0)}"
+            if ss:
+                info += f", persediaan pengaman {rb(ss)}"
+            if sr:
+                info += ", penerimaan terjadwal " + ", ".join(f"{rb(v)} di minggu {t}" for t, v in sr.items())
+        isi0 = {}
+        if not bruto:
+            isi0[sel(k, "OH", 0)] = rb(oh0)
+            for t, v in sr.items():
+                isi0[sel(k, "SR", t)] = rb(v)
+        langkah.append(dict(barang=k, judul=f"Mulai {nama}", isi=isi0, src=[],
+                            ket=f"<b>{nama}</b> ({info}). " + (
+                                "Data yang langsung disalin dari soal ditulis dulu, yaitu persediaan awal di kolom Awal"
+                                + (" dan penerimaan terjadwal di mingguannya." if sr else ".") if not bruto else
+                                "Rencana bruto mengabaikan persediaan, jadi yang ditulis cuma kapan barang dibutuhkan dan kapan pesanannya dilepas.")))
+        sepi = []
+
+        def tutup_sepi():
+            if not sepi or bruto:
+                sepi.clear(); return
+            isi = {sel(k, "OH", t): rb(OH[t]) for t in sepi}
+            a, b = sepi[0], sepi[-1]
+            rentang = f"minggu {a}" if a == b else f"minggu {a} sampai {b}"
+            langkah.append(dict(barang=k, judul=f"{nama}, {rentang}", isi=isi, src=[],
+                                ket=f"Di {rentang} tidak ada kebutuhan dan tidak ada barang masuk, jadi persediaan di tangan tetap {rb(OH[a])}."))
+            sepi.clear()
+
+        for t in range(1, N + 1):
+            aktif = GR[t] or SR[t] or POR[t]
+            if not aktif:
+                sepi.append(t)
+                continue
+            tutup_sepi()
+            if GR[t]:
+                kt = "; ".join(ket_gr[t])
+                if len(ket_gr[t]) > 1:
+                    kt += f". Dijumlah jadi {rb(GR[t])}"
+                langkah.append(dict(barang=k, judul=f"{nama}, kebutuhan bruto minggu {t}", isi={sel(k, "GR", t): rb(GR[t])}, src=src_gr[t],
+                                    ket=f"Kebutuhan bruto minggu {t} = {kt}." + (
+                                        " Kebutuhan komponen selalu diambil dari baris <b>pengiriman pesanan induk</b> karena komponen harus ada saat induk mulai dikerjakan." if src_gr[t] else "")))
+            if bruto:
+                if POR[t]:
+                    tl = t - lt
+                    langkah.append(dict(barang=k, judul=f"{nama}, pesan minggu {max(tl,0)}", isi={sel(k, "POL", max(tl, 0)): rb(POR[t])}, src=[sel(k, "GR", t)],
+                                        ket=f"Dibutuhkan minggu {t}, waktu tunggu {lt} minggu, jadi pesanan dilepas minggu {t} − {lt} = <b>{tl}</b>." + (" Minggu ini sudah lewat dari awal rencana, jadi pesanannya <b>terlambat</b>." if tl < 1 else "")))
+                continue
+            if SR[t] and not GR[t]:
+                langkah.append(dict(barang=k, judul=f"{nama}, barang masuk minggu {t}", isi={sel(k, "OH", t): rb(OH[t])}, src=[sel(k, "SR", t), sel(k, "OH", t - 1)],
+                                    ket=f"Minggu {t} tidak ada kebutuhan, tetapi penerimaan terjadwal {rb(SR[t])} tiba. Persediaan = {rb(OH[t-1])} + {rb(SR[t])} = <b>{rb(OH[t])}</b>."))
+                continue
+            avail = OH[t - 1] + SR[t]
+            ada = f"{rb(OH[t-1])}" + (f" + {rb(SR[t])} (penerimaan terjadwal)" if SR[t] else "")
+            if NR[t]:
+                ssk = f" + persediaan pengaman {rb(ss)}" if ss else ""
+                langkah.append(dict(barang=k, judul=f"{nama}, kebutuhan neto minggu {t}", isi={sel(k, "NR", t): rb(NR[t])},
+                                    src=[sel(k, "OH", t - 1)] + ([sel(k, "SR", t)] if SR[t] else []) + [sel(k, "GR", t)],
+                                    ket=(f"Yang tersedia di minggu {t} = persediaan akhir minggu {t-1} {ada} = {rb(avail)}. " if SR[t] else f"Yang tersedia di minggu {t} hanya persediaan akhir minggu {t-1}, yaitu {rb(avail)}. ") +
+                                        f"Kebutuhan neto = {rb(GR[t])}{ssk} − {rb(avail)} = <b>{rb(NR[t])}</b>."))
+                if lot[0] == "lfl":
+                    kl = f"Ukuran lot LFL, jadi yang diterima tepat sebesar kebutuhan neto, <b>{rb(POR[t])}</b>."
+                else:
+                    kl = (f"Ukuran lot kelipatan {rb(lot[1])}. Kelipatan terkecil yang menutup {rb(NR[t])} adalah <b>{rb(POR[t])}</b>"
+                          f" ({rb(POR[t]//lot[1])} × {rb(lot[1])}), sisanya {rb(POR[t]-NR[t])} masuk persediaan.")
+                langkah.append(dict(barang=k, judul=f"{nama}, penerimaan minggu {t}", isi={sel(k, "POR", t): rb(POR[t])}, src=[sel(k, "NR", t)], ket=kl))
+                tl = t - lt
+                langkah.append(dict(barang=k, judul=f"{nama}, pesanan dilepas", isi={sel(k, "POL", max(tl, 0)): rb(H[k]['POL'][max(tl, 0)])}, src=[sel(k, "POR", t)],
+                                    ket=f"Supaya diterima minggu {t} dengan waktu tunggu {lt} minggu, pesanan dilepas minggu {t} − {lt} = <b>{tl}</b>." + (
+                                        " Minggu itu sebelum minggu 1, jadi pesanan ini <b>terlambat</b> (past due) dan harus ditulis di jawaban." if tl < 1 else "")))
+                langkah.append(dict(barang=k, judul=f"{nama}, persediaan minggu {t}", isi={sel(k, "OH", t): rb(OH[t])}, src=[sel(k, "POR", t), sel(k, "GR", t)],
+                                    ket=f"Persediaan akhir minggu {t} = {rb(avail)} + {rb(POR[t])} − {rb(GR[t])} = <b>{rb(OH[t])}</b>." + (
+                                        f" Sisa ini sama dengan persediaan pengaman, sesuai tujuannya." if ss and OH[t] == ss else "")))
+            else:
+                langkah.append(dict(barang=k, judul=f"{nama}, cukup dari persediaan minggu {t}", isi={sel(k, "OH", t): rb(OH[t])},
+                                    src=[sel(k, "OH", t - 1)] + ([sel(k, "SR", t)] if SR[t] else []) + [sel(k, "GR", t)],
+                                    ket=(f"Yang tersedia {ada} = {rb(avail)}, cukup" if SR[t] else f"Persediaan akhir minggu {t-1} sebesar {rb(avail)} cukup")+f" untuk kebutuhan {rb(GR[t])}" + (f" sambil menjaga pengaman {rb(ss)}" if ss else "") +
+                                        f". Tidak perlu pesan. Persediaan = {rb(avail)} − {rb(GR[t])} = <b>{rb(OH[t])}</b>."))
+        tutup_sepi()
+
+    return dict(H=H, urut=urut, lv=lv, langkah=langkah, pd=pd_ada)
+
+
+def blok_mrp(P, judul="", bruto=False, barang=None, cat="", id_=None):
+    """Bangun blok engine 'mrp'. barang: subset barang yang ditampilkan (default semua)."""
+    R = hitung(P, bruto)
+    N = P["minggu"]
+    tampil = barang or R["urut"]
+    baris = ["GR", "POL"] if bruto else BARIS
+    lab = LABEL_BRUTO if bruto else LABEL
+    data = []
+    for k in tampil:
+        it = P["items"][k]
+        h = R["H"][k]
+        data.append(dict(kode=k, nama=it["nama"],
+                         info=f"LT {it['lt']}" + ("" if bruto else f" · {lot_teks(it.get('lot', ('lfl',)))}" + (f" · SS {rb(it['ss'])}" if it.get('ss') else "")),
+                         lv=h["lv"]))
+    langkah = [l for l in R["langkah"] if l["barang"] in tampil]
+    # sel sumber yang tidak ditampilkan dibuang
+    ada = set()
+    for k in tampil:
+        for r in baris:
+            for t in range(0, N + 1):
+                ada.add(f"{k}-{r}-{t}")
+    for l in langkah:
+        l["src"] = [s for s in l["src"] if s in ada]
+        l["isi"] = {a: v for a, v in l["isi"].items() if a in ada}
+    langkah = [l for l in langkah if l["isi"]]
+    return dict(t="mrp", id=id_ or ("m" + str(abs(hash(judul + str(tampil))) % 10**6)), judul=judul, minggu=N,
+                pd=R["pd"], awal=not bruto, baris=[[r, lab[r]] for r in baris], barang=data, langkah=langkah, cat=cat)
+
+
+def dana(P, R, biaya, mode="pesan", minggu_per_bulan=None):
+    """biaya: kode -> dict(harga, pesan (per pesanan), simpan (per unit per minggu)).
+    mode 'pesan': harga dibayar di minggu pesanan dilepas. 'terima': di minggu diterima."""
+    N = P["minggu"]
+    out = {}
+    for k, b in biaya.items():
+        h = R["H"][k]
+        baris = {}
+        for t in range(0, N + 1):
+            pol = h["POL"].get(t, 0)
+            por = h["POR"][t] if t >= 1 else 0
+            beli = (pol if mode == "pesan" else por) * b.get("harga", 0)
+            pesan = b.get("pesan", 0) if pol else 0
+            pesan_unit = b.get("pesan_unit", 0) * pol
+            rakit = b.get("rakit", 0) * (pol if mode == "pesan" else por)
+            simpan = b.get("simpan", 0) * (h["OH"][t] if t >= 1 else 0)
+            tot = beli + pesan + pesan_unit + rakit + simpan
+            if abs(tot) > 1e-9 or (t == 0 and pol):
+                baris[t] = dict(beli=beli, pesan=pesan + pesan_unit, rakit=rakit, simpan=simpan, total=tot)
+        out[k] = baris
+    return out

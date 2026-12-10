@@ -102,3 +102,35 @@ def frac(q):
     from fractions import Fraction
     f = Fraction(q).limit_denominator(64)
     return f"{f.numerator}/{f.denominator}"
+
+
+def tabel_html(head, rows, kiri=(), sorot=()):
+    h = '<div class="gulir"><table class="t"><thead><tr>' + "".join(f"<th>{x}</th>" for x in head) + "</tr></thead><tbody>"
+    for i, r in enumerate(rows):
+        h += f'<tr class="{"sorot" if i in sorot else ""}">' + "".join(f'<td class="{"kiri" if j in kiri else ""}">{c}</td>' for j, c in enumerate(r)) + "</tr>"
+    return h + "</tbody></table></div>"
+
+
+def kartu_soal(judul, isi, tabel=(), ditanya=(), tahun=None, catatan=None):
+    """Kartu soal utuh. isi: paragraf (list atau str). tabel: list (judul, head, rows). ditanya: list butir."""
+    paras = isi if isinstance(isi, (list, tuple)) else [isi]
+    h = (f'<div class="soal-tahun">{tahun}</div>' if tahun else "") + "".join(f"<p class='j'>{p}</p>" for p in paras)
+    for tj, hd, rows in tabel:
+        if tj:
+            h += f'<div class="lbl">{tj}</div>'
+        h += tabel_html(hd, rows)
+    if ditanya:
+        h += '<div class="dit"><b class="lbl-d">Ditanya</b><ol>' + "".join(f"<li>{d}</li>" for d in ditanya) + "</ol></div>"
+    if catatan:
+        h += f"<p class='j'>{catatan}</p>"
+    return kartu(f"Soal · {judul}", h, "soal")
+
+
+def bawaan(judul, head, rows, teks=None, kiri=(), sorot=()):
+    h = (f"<p class='j'>{teks}</p>" if teks else "") + tabel_html(head, rows, kiri, sorot)
+    return kartu(f"Bawaan dari langkah sebelumnya · {judul}", h, "bawa-k")
+
+
+def dibawa(judul, head, rows, teks=None, kiri=(), sorot=()):
+    h = (f"<p class='j'>{teks}</p>" if teks else "") + tabel_html(head, rows, kiri, sorot)
+    return kartu(f"Dibawa ke langkah berikutnya · {judul}", h, "bawa-k")

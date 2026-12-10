@@ -252,7 +252,6 @@ table.mrp-t { border-collapse: separate; border-spacing: 0; font-family: "Golos 
 .mrp-t .pdk { display: none; }
 @media (max-width: 640px) {
   .saklar { display: none; }
-  .rumus mjx-container[display="true"] { font-size: 82% !important; }
   .mrp-t th.brg { min-width: 40px; max-width: 46px; padding: 4px 3px; }
   .mrp-t th.brg .nm, .mrp-t th.brg small { display: none; }
   .mrp-t .pjg { display: none; } .mrp-t .pdk { display: inline; font-family: "Golos Text"; font-weight: 600; }
@@ -272,3 +271,15 @@ table.mrp-t { border-collapse: separate; border-spacing: 0; font-family: "Golos 
   table.t.tumpuk td:first-child { text-align: center; overflow-x: auto; }
   table.t.tumpuk td:first-child::before { display: none; }
 }
+
+.mrp-t td.bawa { background: color-mix(in oklab, var(--k1) 13%, var(--sf)) !important; color: var(--ink); }
+.mrp-t td.bawa.sumber { box-shadow: inset 0 0 0 2px var(--k1); }
+/* kartu soal */
+.kartu.soal { border: 1.5px solid color-mix(in oklab, var(--ac) 45%, var(--sf2)); }
+.kartu.soal .jdl::after { content: ""; }
+.soal-tahun { text-align: center; color: var(--mu); font-size: 14.5px; margin: -6px 0 10px; }
+.soal .t { margin: 10px auto; }
+.soal .dit { margin-top: 10px; }
+.soal .dit b.lbl-d { display: block; text-align: center; margin-bottom: 4px; }
+.kartu.bawa-k { border: 1.5px dashed color-mix(in oklab, var(--k1) 55%, var(--sf2)); background: color-mix(in oklab, var(--k1) 5%, var(--sf)); }
+.kartu.bawa-k .t td.hl, .kartu.bawa-k .t td .mark { font-weight: 600; }

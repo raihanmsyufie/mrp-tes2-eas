@@ -1,4 +1,5 @@
 from k_umum import *
+from k_umum import kartu_soal
 
 AK = H["ahp_kriteria"]
 NAMA = ["Inovasi", "Waktu kirim", "Kualitas", "Komunikasi", "Finansial"]
@@ -6,7 +7,7 @@ NAMA = ["Inovasi", "Waktu kirim", "Kualitas", "Komunikasi", "Finansial"]
 
 def babak():
     L_ = []
-    L_.append(L("p-strategis", "Pengadaan, dari administrasi ke strategi", "CPMK6 · PPT Manajemen Pengadaan 2026 (Pujawan dan Mahendrawathi Bab 7)",
+    L_.append(L("p-strategis", "Pengadaan, dari administrasi ke strategi", "CPMK6 · pengadaan dan pemilihan pemasok",
         f"<p>Barang yang dihitung MRP harus dibeli dari seseorang. {mark('Bagian pengadaan bertugas menyediakan barang dan jasa yang murah, berkualitas, dan tepat waktu')}, dan perannya ternyata jauh lebih luas dari urusan membeli.</p>",
         [
             cerita("Perusahaan manufaktur membeli tiga kelompok barang, yaitu <b>bahan baku dan komponen</b> untuk produksi, <b>capital equipment</b> seperti mesin, dan <b>MRO</b> (maintenance, repair, and operating supplies) seperti suku cadang dan alat tulis. Pengadaan juga membeli jasa, misalnya transportasi, pergudangan, dan konsultasi. Di perusahaan ritel, tugas utamanya membeli barang untuk dijual kembali.",
@@ -25,7 +26,7 @@ def babak():
                      "Purchasing management berganti nama menjadi supply management."]),
         ]))
 
-    L_.append(L("p-tugas", "Enam tugas bagian pengadaan", "Subbab 7.2",
+    L_.append(L("p-tugas", "Enam tugas bagian pengadaan", "Tugas bagian pengadaan",
         f"<p>Kalau soal bertanya prosedur atau peran pengadaan, jawabannya hampir selalu bertumpu pada {mark('enam tugas ini')}. Pembelian rutin hanya salah satunya.</p>",
         [
             tabel(["No", "Tugas", "Isi utamanya"], [
@@ -40,7 +41,7 @@ def babak():
             jebak(["Pemilihan pemasok harus sejalan dengan strategi. Perusahaan yang bersaing lewat inovasi mencari kemampuan desain, perusahaan yang bersaing lewat harga mencari harga murah."]),
         ]))
 
-    L_.append(L("p-rutin", "Proses membeli rutin", "Subbab 7.3 · Gambar 7.1",
+    L_.append(L("p-rutin", "Proses membeli rutin", "Pembelian rutin",
         f"<p>Ada dua model pembelian. {mark('Pembelian rutin dipakai untuk barang berulang yang pemasoknya sudah tetap')}, sedangkan tender dan lelang dipakai untuk barang yang pemasoknya masih harus dipilih.</p>",
         [
             tabel(["Aspek", "Pembelian rutin", "Tender atau lelang"], [
@@ -58,7 +59,7 @@ def babak():
                   "Kerangka jawaban prosedur pembelian rutin"),
         ]))
 
-    L_.append(L("p-tender", "Tender, lelang, RFQ, dan RFP", "Subbab 7.3 · Gambar 7.2",
+    L_.append(L("p-tender", "Tender, lelang, RFQ, dan RFP", "Tender dan lelang",
         f"<p>Tender dan lelang dipakai kalau aturan mewajibkannya (misalnya perusahaan milik pemerintah) atau kalau barangnya tidak standar. {mark('Pembelian memakai lelang terbalik')}, yaitu pemasok berlomba menurunkan harga.</p>",
         [
             tabel(["Aspek", "Tender", "Lelang"], [["Revisi harga", "Tidak bisa direvisi", "Boleh diturunkan sampai batas waktu"], ["Kerahasiaan", "Harga rahasia", "Harga peserta lain terlihat"], ["Sifat harga", "Statis", "Dinamis"]], judul="Tender lawan lelang", kiri=[1, 2]),
@@ -73,7 +74,7 @@ def babak():
                    "RFQ untuk spesifikasi yang <b>sudah jelas</b>, RFP untuk yang <b>belum jelas</b>. Mudah tertukar."]),
         ]))
 
-    L_.append(L("p-kriteria", "Kriteria pemilihan pemasok", "Subbab 7.4 · Studi Dickson (1966)",
+    L_.append(L("p-kriteria", "Kriteria pemilihan pemasok", "Kriteria Dickson",
         f"<p>Memilih pemasok adalah keputusan strategis, apalagi untuk barang kritis. {mark('Kriterianya harus mencerminkan strategi supply chain dan karakter barang yang dibeli')}, jadi tidak ada daftar kriteria yang cocok untuk semua perusahaan.</p>",
         [
             cerita("Kriteria dasar yang hampir selalu dipakai adalah kualitas, harga, dan ketepatan pengiriman. Perusahaan yang bersaing lewat kecepatan menaruh <b>delivery</b> paling penting, perusahaan yang bersaing lewat harga menaruh <b>ongkos</b> paling penting.",
@@ -83,66 +84,91 @@ def babak():
                 ["Warranties and claim policies", "2,8", "Attitudes", "2,1"], ["Price", "2,8", "Impression", "2,1"], ["Technical capability", "2,8", "Packaging ability", "2,0"],
                 ["Financial position", "2,5", "Labor relations records", "2,0"], ["Procedural compliance", "2,5", "Geographical location", "1,9"],
                 ["Communication system", "2,5", "Amount of past business", "1,6"], ["Reputation and position", "2,4", "Training aids", "1,5"], ["Desire for business", "2,4", "Reciprocal arrangements", "0,6"],
-            ], judul="Tabel 7.1, kriteria Dickson", kiri=[0, 2], sorot=[0, 1]),
+            ], judul="22 kriteria Dickson (1966), skala 0 sampai 4", kiri=[0, 2], sorot=[0, 1]),
             cerita("Kodak memberi contoh perusahaan inovatif. Kriterianya antara lain banyaknya technical support, ide inovatif, komunikasi efektif, fleksibilitas, cycle time, kemiripan tujuan, dan tingkat kepercayaan. <b>Kriteria itu mendukung strategi inovasi Kodak</b>, bukan strategi harga murah."),
             catat(ul(["Sebut tiga kriteria teratas Dickson (kualitas, delivery, performance history) lalu sambungkan ke kebutuhan kasus.",
                       "Untuk pemasok cadangan karena gangguan pasokan, risiko jangka panjang lebih penting dari harga sesaat. Kualitas dan reputasi yang rendah berisiko merusak merek.",
                       "Tutup dengan keputusan yang tegas, misalnya pemasok utama dan pemasok cadangan."]), "Cara menjawab soal pemilihan pemasok berbasis Dickson"),
         ]))
 
-    L_.append(L("p-ahp1", "AHP langkah 1 sampai 3, bobot kriteria", "Subbab 7.5 · kasus perusahaan WHS",
-        f"<p>Perusahaan WHS merakit sepeda motor dan mengevaluasi tiga calon pemasok lampu depan. Lima kriteria lahir dari rapat produksi, pembelian, teknik, pemasaran, dan keuangan. {mark('AHP mengubah penilaian berpasangan para manajer menjadi bobot angka')}.</p>",
+    sub = H["ahp_sub"]
+    krit_w = {"Inovasi": .163, "Waktu kirim": .291, "Kualitas": .422, "Komunikasi": .045, "Finansial": .079}
+    lokal = {s_[1]: s_[2] / krit_w[s_[0]] for s_ in sub}
+    lokal.update({"Jarak": .603, "Kapasitas": .255, "Histori": .143})
+
+    def soal_whs(fokus):
+        dit = ["Tentukan bobot kelima kriteria dengan AHP (normalisasi matriks perbandingan berpasangan).",
+               "Tentukan bobot global setiap subkriteria.",
+               "Hitung nilai berbobot ketiga calon pemasok.",
+               "Tentukan pemasok yang terpilih dan urutannya."]
+        dit = [mark(d) if i + 1 in fokus else d for i, d in enumerate(dit)]
+        return kartu_soal("Perusahaan WHS memilih pemasok lampu depan", [
+            "Perusahaan WHS merakit sepeda motor dan sedang memperluas pabrik. WHS mengevaluasi <b>tiga calon pemasok lampu depan</b>. Model motor berganti tiap 2 sampai 3 tahun sehingga desain lampu ikut berubah. Rapat bagian produksi, pembelian, teknik, pemasaran, dan keuangan menghasilkan <b>lima kriteria</b> beserta subkriterianya.",
+            "Hasil konsensus manajer untuk perbandingan berpasangan antarkriteria (skala 1 sampai 9) diberikan di tabel kedua. Bobot lokal subkriteria dan nilai tiap pemasok di tiap subkriteria sudah dihitung dari matriks perbandingan berpasangan masing-masing, hasilnya diberikan di tabel ketiga."],
+            tabel=[("Kriteria dan subkriteria", ["Kriteria", "Subkriteria", "Yang dinilai"], [
+                        ["Inovasi", "Teknologi, tim R&D", "Kemampuan merancang lampu baru"], ["Waktu kirim", "Jarak, kapasitas, histori", "Jarak, kapasitas produksi, histori ketepatan kirim"],
+                        ["Kualitas", "Sertifikasi, praktik kualitas, kesan pelanggan", "ISO 9000, praktik manajemen kualitas, kesan pelanggan lain"],
+                        ["Komunikasi", "Infrastruktur, manajer", "Infrastruktur IS/IT dan kemampuan manajer"], ["Finansial", "Penawaran, potensi", "Harga penawaran dan potensi penghematan"]]),
+                   ("Perbandingan berpasangan kriteria (baris dibanding kolom)", ["", "Inovasi", "Waktu kirim", "Kualitas", "Komunikasi", "Finansial"], [
+                        ["Inovasi", 1, "1/3", "1/3", 5, 3], ["Waktu kirim", "", 1, "1/3", 7, 5], ["Kualitas", "", "", 1, 5, 5], ["Komunikasi", "", "", "", 1, "1/3"], ["Finansial", "", "", "", "", 1]]),
+                   ("Bobot lokal subkriteria dan nilai pemasok", ["Kriteria", "Subkriteria", "Bobot lokal", "Pemasok 1", "Pemasok 2", "Pemasok 3"],
+                        [[s_[0], s_[1], rb(round(lokal[s_[1]], 3)), rb(s_[3][0]), rb(s_[3][1]), rb(s_[3][2])] for s_ in sub])],
+            ditanya=dit, catatan="Butir yang distabilo adalah butir yang dikerjakan di langkah ini.")
+
+    L_.append(L("p-ahp1", "AHP langkah 1 sampai 3, bobot kriteria", "Kasus perusahaan WHS · butir 1",
+        f"<p>Perusahaan WHS harus memilih satu dari tiga pemasok lampu depan dengan lima kriteria yang tidak sama penting. {mark('AHP mengubah penilaian berpasangan para manajer menjadi bobot angka')}.</p>",
         [
+            soal_whs([1]),
             tabel(["Langkah", "Isi"], [[1, "Tentukan kriteria pemilihan"], [2, "Tentukan bobot tiap kriteria"], [3, "Identifikasi alternatif pemasok"],
                                        [4, "Evaluasi tiap alternatif pada tiap kriteria"], [5, "Hitung nilai berbobot tiap pemasok"], [6, "Urutkan pemasok berdasarkan nilai berbobot"]], judul="Enam langkah AHP", kiri=[1]),
-            tabel(["Kriteria", "Subkriteria"], [["Inovasi (C1)", "Teknologi, tim R&D"], ["Waktu kirim (C2)", "Jarak, kapasitas, histori"], ["Kualitas (C3)", "Sertifikasi, praktik kualitas, kesan pelanggan"],
-                                                ["Komunikasi (C4)", "Infrastruktur, manajer"], ["Finansial (C5)", "Penawaran, potensi penghematan"]], judul="Struktur hierarki WHS (Gambar 7.4)", kiri=[1]),
-            tabel(["Deskripsi", "A/B", "B/A"], [["A sama penting dengan B", 1, 1], ["A sedikit lebih penting", 3, "1/3"], ["A signifikan lebih penting", 5, "1/5"], ["A jauh lebih penting", 7, "1/7"], ["A absolut lebih penting", 9, "1/9"]], judul="Skala perbandingan berpasangan (Tabel 7.2)"),
-            cerita("Manajer hanya mengisi sel <b>di atas diagonal</b>. Diagonal selalu 1, dan sel di bawah diagonal adalah kebalikan sel di atasnya. Waktu kirim dinilai sedikit lebih penting dari inovasi (3), jadi inovasi dibanding waktu kirim bernilai 1/3.",
+            tabel(["Deskripsi", "A/B", "B/A"], [["A sama penting dengan B", 1, 1], ["A sedikit lebih penting", 3, "1/3"], ["A signifikan lebih penting", 5, "1/5"], ["A jauh lebih penting", 7, "1/7"], ["A absolut lebih penting", 9, "1/9"]], judul="Skala perbandingan berpasangan"),
+            cerita("Manajer hanya mengisi sel <b>di atas diagonal</b>. Diagonal selalu 1, dan sel di bawah diagonal adalah kebalikan sel di atasnya. Waktu kirim dinilai sedikit lebih penting dari inovasi, jadi di soal inovasi dibanding waktu kirim ditulis 1/3, dan waktu kirim dibanding inovasi bernilai 3.",
                    "Bobotnya didapat dalam dua gerakan. <b>Tiap sel dibagi jumlah kolomnya</b> (normalisasi), lalu <b>bobot adalah rata-rata tiap baris</b>. Coba ubah angka di matriks di bawah dan lihat bobotnya bergerak."),
             dict(t="ahp", id="ahp-whs", nama=NAMA, singkat=["C1", "C2", "C3", "C4", "C5"], A=AK["A"],
-                 cat="Nilai awal adalah matriks slide. Bobotnya 0,163; 0,291; 0,422; 0,045; 0,079, persis Tabel 7.5. Kualitas paling penting, lalu waktu kirim."),
-            rumus(r"\begin{aligned} \text{jumlah kolom } C1 &= 1 + 3 + 3 + \tfrac15 + \tfrac13 = 7{,}53 \\ n_{11} &= 1 / 7{,}53 = 0{,}133 \\ w_{\text{inovasi}} &= (0{,}133 + 0{,}071 + 0{,}161 + 0{,}238 + 0{,}209)/5 = 0{,}163 \end{aligned}", "Contoh hitung bobot inovasi"),
-            kartu("Rasio konsistensi, di luar PPT", "<p class='j'>Buku AHP (Saaty) memeriksa apakah penilaian berpasangan saling konsisten lewat CR = CI/RI, dengan CI = (λ maks − n)/(n − 1). Penilaian dianggap konsisten kalau CR ≤ 0,1. Matriks WHS punya CR 0,085, jadi konsisten. Slide tidak membahas ini, jadi cukup disebut kalau soal meminta.</p>"),
+                 cat="Nilai awal adalah matriks soal. Bobotnya 0,163; 0,291; 0,422; 0,045; 0,079. Kualitas paling penting, lalu waktu kirim."),
+            rumus(r"\begin{aligned} \text{jumlah kolom inovasi} &= 1 + 3 + 3 + \tfrac15 + \tfrac13 = 7{,}53 \\ n_{11} &= 1 / 7{,}53 = 0{,}133 \\ w_{\text{inovasi}} &= (0{,}133 + 0{,}071 + 0{,}161 + 0{,}238 + 0{,}209)/5 = 0{,}163 \end{aligned}", "Contoh hitung bobot inovasi"),
+            kartu("Rasio konsistensi (tambahan)", "<p class='j'>AHP bisa memeriksa apakah penilaian berpasangan saling konsisten lewat CR = CI/RI, dengan CI = (λ maks − n)/(n − 1). Penilaian dianggap konsisten kalau CR ≤ 0,1. Matriks WHS punya CR 0,085, jadi konsisten. Cukup dihitung kalau soal meminta.</p>"),
             jebak(["Normalisasi membagi dengan <b>jumlah kolom</b>, bukan jumlah baris.", "Pecahan ditulis sebagai desimal saat menjumlah. 1/3 = 0,333 dan 1/7 = 0,143."]),
-            latihan([("Berapa jumlah kolom waktu kirim (C2)? Isi 2 desimal.", 4.68, 0.011, "1/3 + 1 + 3 + 1/7 + 1/5 = 4,68.", ""),
+            latihan([("Berapa jumlah kolom waktu kirim? Isi 2 desimal.", 4.68, 0.011, "1/3 + 1 + 3 + 1/7 + 1/5 = 4,68.", ""),
                      ("Berapa bobot kualitas?", 0.422, 0.002, "Rata-rata baris kualitas yang sudah dinormalisasi = 0,422.", "")]),
+            dibawa("bobot kriteria", ["Kriteria", "Bobot", "Urutan"], [["Inovasi", mark("0,163"), 3], ["Waktu kirim", mark("0,291"), 2], ["Kualitas", mark("0,422"), 1], ["Komunikasi", mark("0,045"), 5], ["Finansial", mark("0,079"), 4]]),
         ]))
 
-    kirim = H["ahp_kirim"]
-    L_.append(L("p-ahp2", "AHP langkah 4, bobot subkriteria", "Tabel 7.6 dan 7.7",
-        f"<p>Kriteria waktu kirim punya tiga subkriteria. {mark('Bobot lokal subkriteria dikali bobot kriteria induknya menjadi bobot global')}, dan seluruh bobot global berjumlah 1.</p>",
+    glob_rows = [[s_[0], s_[1], rb(round(lokal[s_[1]], 3)), rb(krit_w[s_[0]]), f"{rb(round(lokal[s_[1]],3))} × {rb(krit_w[s_[0]])}", mark(rb(s_[2]))] for s_ in sub]
+    L_.append(L("p-ahp2", "AHP langkah 4, bobot global subkriteria", "Kasus perusahaan WHS · butir 2",
+        f"<p>Tiap kriteria punya subkriteria dengan bobot lokalnya sendiri. {mark('Bobot lokal subkriteria dikali bobot kriteria induknya menjadi bobot global')}, dan seluruh bobot global berjumlah 1.</p>",
         [
+            soal_whs([2]),
+            bawaan("bobot kriteria", ["Kriteria", "Bobot"], [["Inovasi", mark("0,163")], ["Waktu kirim", mark("0,291")], ["Kualitas", mark("0,422")], ["Komunikasi", mark("0,045")], ["Finansial", mark("0,079")]]),
             rumus(r"w_{\text{global}} = w_{\text{lokal subkriteria}} \times w_{\text{kriteria induk}}", "Bobot global"),
-            tabel(["", "Jarak", "Kapasitas", "Histori"], [["Jarak", 1, 2, 5], ["Kapasitas", "1/2", 1, 3], ["Histori", "1/5", "1/3", 1]], judul="Matriks subkriteria waktu kirim"),
-            tabel(["Subkriteria", "Bobot lokal slide", "Bobot global slide", "Bobot lokal dari matriks"], [
-                ["Jarak", "0,603", "0,175", rb(round(kirim["w"][0], 3))], ["Kapasitas", "0,255", "0,074", rb(round(kirim["w"][1], 3))], ["Histori", "0,143", "0,042", rb(round(kirim["w"][2], 3))]],
-                judul="Bobot subkriteria waktu kirim (bobot kriteria 0,291)"),
-            kartu("Catatan angka slide", f"<p class='j'>Kalau matriks di atas dihitung dengan cara normalisasi, bobot lokalnya {rb(round(kirim['w'][0],3))}; {rb(round(kirim['w'][1],3))}; {rb(round(kirim['w'][2],3))}, bukan 0,603; 0,255; 0,143 seperti di slide (angka slide diambil dari buku). Di ujian, pakai matriks yang diberikan soal dan hitung sendiri. Contoh perkalian globalnya tetap sama, misalnya jarak 0,603 × 0,291 = 0,175.</p>", "jebak"),
-            tabel(["Kriteria", "Bobot", "Subkriteria", "Bobot global"], [
-                ["Inovasi", "0,163", "Teknologi; Tim R&D", "0,082; 0,082"], ["Waktu kirim", "0,291", "Jarak; Kapasitas; Histori", "0,175; 0,074; 0,042"],
-                ["Kualitas", "0,422", "Sertifikasi; Praktik; Kesan pelanggan", "0,265; 0,104; 0,053"], ["Komunikasi", "0,045", "Infrastruktur; Manajer", "0,027; 0,018"], ["Finansial", "0,079", "Penawaran; Potensi", "0,040; 0,040"]],
-                judul="Tabel 7.7, bobot global", kiri=[2]),
-            cerita("Bobot global terbesar adalah <b>sertifikasi (0,265)</b> lalu <b>jarak (0,175)</b>. Artinya penilaian pemasok paling banyak ditentukan dua subkriteria itu."),
+            rumus(r"\begin{aligned} w_{\text{jarak}} &= 0{,}603 \times 0{,}291 = 0{,}175 \\ w_{\text{sertifikasi}} &= 0{,}628 \times 0{,}422 = 0{,}265 \end{aligned}", "Contoh hitung"),
+            tabel(["Kriteria", "Subkriteria", "Bobot lokal", "Bobot kriteria", "Perkalian", "Bobot global"], glob_rows, judul="Jawaban butir 2", kiri=[0, 1]),
+            cerita("Bobot global terbesar adalah <b>sertifikasi (0,265)</b> lalu <b>jarak (0,175)</b>. Artinya penilaian pemasok paling banyak ditentukan dua subkriteria itu. Jumlah seluruh bobot global = 1."),
+            jebak(["Bobot lokal dalam satu kriteria berjumlah 1, sedangkan bobot global semua subkriteria berjumlah 1. Jangan tertukar saat mengalikan."]),
+            dibawa("bobot global", ["Subkriteria", "Bobot global"], [[s_[1], mark(rb(s_[2]))] for s_ in sub]),
         ]))
 
     agg = H["ahp_agg"]
-    rows = [[s[0], s[1], rb(s[2]), rb(s[3][0]), rb(s[3][1]), rb(s[3][2])] for s in H["ahp_sub"]]
-    rows.append(["", "<b>Nilai berbobot</b>", "", f"<b>{rb(round(agg[0],3))}</b>", f"<b>{rb(round(agg[1],3))}</b>", f"<b>{rb(round(agg[2],3))}</b>"])
+    rows = [[s_[1], mark(rb(s_[2])), rb(s_[3][0]), rb(s_[3][1]), rb(s_[3][2]), rb(round(s_[2] * s_[3][0], 3)), rb(round(s_[2] * s_[3][1], 3)), rb(round(s_[2] * s_[3][2], 3))] for s_ in sub]
+    rows.append(["<b>Jumlah</b>", "1", "", "", "", f"<b>{rb(round(agg[0],3))}</b>", f"<b>{rb(round(agg[1],3))}</b>", f"<b>{rb(round(agg[2],3))}</b>"])
     mt = H["metallo"]
-    L_.append(L("p-ahp3", "AHP langkah 5 dan 6, memilih pemenang", "Tabel 7.8 dan 7.9",
-        f"<p>Langkah terakhir menilai pemasok di tiap subkriteria, juga lewat perbandingan berpasangan. Kasus WHS butuh 12 matriks, satu per subkriteria. {mark('Nilai akhir pemasok adalah jumlah bobot global dikali nilai pemasok di subkriteria itu')}.</p>",
+    L_.append(L("p-ahp3", "AHP langkah 5 dan 6, memilih pemenang", "Kasus perusahaan WHS · butir 3 dan 4",
+        f"<p>Nilai tiap pemasok di tiap subkriteria didapat dengan cara yang sama seperti bobot, yaitu matriks berpasangan lalu normalisasi. {mark('Nilai akhir pemasok adalah jumlah bobot global dikali nilai pemasok di subkriteria itu')}.</p>",
         [
-            tabel(["", "Supplier 1", "Supplier 2", "Supplier 3", "Nilai"], [["Supplier 1", 1, 5, 7, "0,723"], ["Supplier 2", "1/5", 1, 3, "0,193"], ["Supplier 3", "1/7", "1/3", 1, "0,083"]], judul="Tabel 7.8, subkriteria teknologi"),
-            tabel(["Kriteria", "Subkriteria", "Bobot", "S1", "S2", "S3"], rows, judul="Tabel 7.9, hasil penilaian tiga pemasok", kiri=[0, 1], sorot=[len(rows) - 1]),
+            soal_whs([3, 4]),
+            tabel(["", "Pemasok 1", "Pemasok 2", "Pemasok 3", "Nilai"], [["Pemasok 1", 1, 5, 7, "0,723"], ["Pemasok 2", "1/5", 1, 3, "0,193"], ["Pemasok 3", "1/7", "1/3", 1, "0,083"]], judul="Asal nilai pemasok, contoh subkriteria teknologi"),
+            cerita("Kasus ini butuh 12 matriks seperti di atas, satu per subkriteria. Hasilnya sudah ada di tabel soal, jadi tinggal dikalikan dengan bobot global (kartu bawaan di bawah, distabilo) lalu dijumlahkan per pemasok."),
+            tabel(["Subkriteria", "Bobot global", "Nilai P1", "Nilai P2", "Nilai P3", "Bobot × P1", "Bobot × P2", "Bobot × P3"], rows, judul="Jawaban butir 3, bobot global dibawa dari langkah sebelumnya", kiri=[0], sorot=[len(rows) - 1]),
             rumus(r"\begin{aligned} S_1 &= 0{,}082 \times 0{,}723 + 0{,}082 \times 0{,}143 + 0{,}175 \times 0{,}275 + \dots + 0{,}040 \times 0{,}320 = 0{,}418 \\ S_2 &= 0{,}327, \qquad S_3 = 0{,}248 \end{aligned}", "Nilai agregat"),
-            catat("<p class='j'><b>Supplier 1 terpilih sebagai pemenang (0,418), Supplier 2 peringkat kedua (0,327) dan bisa jadi cadangan, Supplier 3 terakhir (0,248).</b> Supplier 3 unggul di komunikasi dan finansial, tetapi dua kriteria itu berbobot kecil (0,045 dan 0,079) sehingga tidak cukup mengangkat nilainya.</p>"),
-            kartu("Versi cepat, skor berbobot langsung", f"<p class='j'>Kalau soal sudah memberi bobot dan skor tiap pemasok (tanpa matriks berpasangan), cukup hitung jumlah bobot × skor. EAS 2025 memakai cara ini, contohnya Supplier B = 0,4 × 8 + 0,3 × 9 + 0,2 × 9 + 0,1 × 7 = <b>{rb(round(mt['B'],2))}</b>. Pembahasan lengkapnya di halaman Bonus.</p>"),
-            latihan([("Hitung kontribusi sertifikasi pada nilai Supplier 1 (bobot 0,265 × nilai 0,639). Isi 3 desimal.", 0.169, 0.002, "0,265 × 0,639 = 0,169.", ""),
-                     ("Skor berbobot Supplier A MetalloTech (bobot 0,4; 0,3; 0,2; 0,1, skor 9; 8; 7; 9)?", mt["A"], 0.01, f"0,4×9 + 0,3×8 + 0,2×7 + 0,1×9 = {rb(round(mt['A'],2))}.", "")]),
+            catat("<p class='j'><b>Pemasok 1 terpilih sebagai pemenang (0,418), Pemasok 2 peringkat kedua (0,327) dan bisa jadi cadangan, Pemasok 3 terakhir (0,248).</b> Pemasok 3 unggul di komunikasi dan finansial, tetapi dua kriteria itu berbobot kecil (0,045 dan 0,079) sehingga tidak cukup mengangkat nilainya.</p>", "Kalimat jawaban butir 4"),
+            kartu("Versi cepat, skor berbobot langsung", "<p class='j'>Kalau soal sudah memberi bobot kriteria dan skor tiap pemasok (tanpa matriks berpasangan), cukup hitung jumlah bobot × skor. Contoh, bobot kualitas 0,4, ketepatan kirim 0,3, harga 0,2, komunikasi 0,1, dan pemasok B punya skor 8, 9, 9, 7.</p>"
+                  + tabel_html(["Pemasok", "Kualitas (0,4)", "Kirim (0,3)", "Harga (0,2)", "Komunikasi (0,1)", "Skor total"], [["A", 9, 8, 7, 9, rb(round(mt["A"], 2))], ["B", 8, 9, 9, 7, f"<b>{rb(round(mt['B'], 2))}</b>"], ["C", 7, 7, 8, 8, rb(round(mt["C"], 2))]], sorot=[1])
+                  + f"<p class='j'>Skor B = 0,4 × 8 + 0,3 × 9 + 0,2 × 9 + 0,1 × 7 = <b>{rb(round(mt['B'],2))}</b>, tertinggi, jadi B dipilih.</p>"),
+            latihan([("Hitung kontribusi sertifikasi pada nilai Pemasok 1 (0,265 × 0,639). Isi 3 desimal.", 0.169, 0.002, "0,265 × 0,639 = 0,169.", ""),
+                     ("Skor berbobot pemasok A di tabel versi cepat?", mt["A"], 0.01, f"0,4×9 + 0,3×8 + 0,2×7 + 0,1×9 = {rb(round(mt['A'],2))}.", "")]),
         ]))
 
-    L_.append(L("p-kinerja", "Kinerja pemasok, hubungan, dan e-procurement", "Subbab 7.6, 7.7, dan 7.10",
+    L_.append(L("p-kinerja", "Kinerja pemasok, hubungan, dan e-procurement", "Kinerja pemasok, hubungan, dan e-procurement",
         f"<p>Memilih pemasok baru separuh pekerjaan. Setelah kontrak berjalan, {mark('kinerja pemasok dipantau terus')}, hubungan dengan tiap pemasok disesuaikan nilainya, dan teknologi dipakai untuk mempercepat semuanya.</p>",
         [
             tabel(["Aspek", "Evaluasi calon pemasok", "Penilaian kinerja pemasok"], [["Fokus", "Prospek atau potensi", "Kinerja yang sudah ditunjukkan"], ["Contoh kriteria", "Kesehatan keuangan, teknologi, reputasi", "Kualitas, ketepatan waktu, fleksibilitas, harga"], ["Alasan", "Mendukung pemasok andal di masa depan", "Mencerminkan hasil pasokan yang sebenarnya"]], judul="Dua jenis penilaian", kiri=[1, 2]),

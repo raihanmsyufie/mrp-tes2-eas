@@ -28,6 +28,8 @@ def rb(x):
 def lot_teks(lot):
     if lot[0] == "lfl":
         return "LFL"
+    if lot[0] == "eoq":
+        return f"EOQ {rb(lot[1])}"
     return f"kelipatan {rb(lot[1])}"
 
 
@@ -90,7 +92,7 @@ def hitung(P, bruto=False):
         for t in range(1, N + 1):
             if k in P["jpi"] and P["jpi"][k].get(t):
                 GR[t] += P["jpi"][k][t]
-                ket_gr[t].append(f"pesanan {rb(P['jpi'][k][t])} {it['nama'].lower()} di minggu {t} (dari jadwal induk)")
+                ket_gr[t].append(f"{rb(P['jpi'][k][t])}, langsung dari soal (kebutuhan {it['nama'].lower()} minggu {t})")
             for (p, q) in ind[k]:
                 v = H[p]["POL"].get(t, 0)
                 if v:
@@ -176,6 +178,11 @@ def hitung(P, bruto=False):
                                         f"Kebutuhan neto = {rb(GR[t])}{ssk} − {rb(avail)} = <b>{rb(NR[t])}</b>."))
                 if lot[0] == "lfl":
                     kl = f"Ukuran lot LFL, jadi yang diterima tepat sebesar kebutuhan neto, <b>{rb(POR[t])}</b>."
+                elif lot[0] == "eoq":
+                    q = lot[1]
+                    kl = (f"Ukuran lot EOQ = {rb(q)}. Setiap kali kurang, yang dipesan satu lot EOQ penuh, bukan sebesar kekurangannya. "
+                          + (f"Kekurangan {rb(NR[t])} ≤ {rb(q)}, jadi yang diterima <b>{rb(POR[t])}</b>" if NR[t] <= q else f"Kekurangan {rb(NR[t])} > {rb(q)}, jadi diterima {rb(POR[t]//q)} lot = <b>{rb(POR[t])}</b>")
+                          + f" dan sisa {rb(POR[t]-NR[t])} masuk persediaan untuk minggu-minggu berikutnya.")
                 else:
                     kl = (f"Ukuran lot kelipatan {rb(lot[1])}. Kelipatan terkecil yang menutup {rb(NR[t])} adalah <b>{rb(POR[t])}</b>"
                           f" ({rb(POR[t]//lot[1])} × {rb(lot[1])}), sisanya {rb(POR[t]-NR[t])} masuk persediaan.")
@@ -247,3 +254,93 @@ def dana(P, R, biaya, mode="pesan", minggu_per_bulan=None):
                 baris[t] = dict(beli=beli, pesan=pesan + pesan_unit, rakit=rakit, simpan=simpan, total=tot)
         out[k] = baris
     return out
+
+
+DLABEL = {"OH": "Persediaan di tangan", "POR": "Penerimaan pesanan terencana", "POL": "Pengiriman pesanan terencana",
+          "HB": "Harga × pesanan", "BP": "Biaya pesan", "BS": "Biaya simpan", "BR": "Biaya perakitan", "DN": "Dana minggu ini"}
+
+
+def blok_dana(P, biaya, mode="pesan", judul="", id_=None, cat="", satuan="$", lot_mode=False):
+    """Mesin dana: baris OH, POR, POL dibawa dari catatan MRP (terisi sejak awal), baris biaya diisi sel demi sel.
+    biaya: kode -> dict(harga, pesan (per pesanan), pesan_unit, simpan (per unit per minggu), rakit (per unit))"""
+    R = hitung(P)
+    N = P["minggu"]
+    kode = list(biaya.keys())
+    isi0 = {}
+    data = []
+    langkah = []
+    pd = False
+    tot = {t: 0 for t in range(0, N + 1)}
+    src_tot = {t: [] for t in range(0, N + 1)}
+    for k in kode:
+        h = R["H"][k]; b = biaya[k]; it = P["items"][k]
+        rows = ["OH", "POR", "POL"]
+        if b.get("harga"): rows.append("HB")
+        if b.get("pesan") or b.get("pesan_unit"): rows.append("BP")
+        if b.get("simpan"): rows.append("BS")
+        if b.get("rakit"): rows.append("BR")
+        rows.append("DN")
+        info = []
+        if b.get("harga"): info.append(f"harga {satuan}{rb(b['harga'])}")
+        if b.get("pesan"): info.append(f"pesan {satuan}{rb(b['pesan'])}/pesanan")
+        if b.get("pesan_unit"): info.append(f"pesan {satuan}{rb(b['pesan_unit'])}/unit")
+        if b.get("simpan"): info.append(f"simpan {satuan}{rb(b['simpan'])}/unit/minggu")
+        if b.get("rakit"): info.append(f"rakit {satuan}{rb(b['rakit'])}/unit")
+        data.append(dict(kode=k, nama=it["nama"], info=", ".join(info), lv=h["lv"], baris=rows))
+        isi0[f"{k}-OH-0"] = rb(h["OH"][0])
+        for t in range(1, N + 1):
+            isi0[f"{k}-OH-{t}"] = rb(h["OH"][t])
+            if h["POR"][t]: isi0[f"{k}-POR-{t}"] = rb(h["POR"][t])
+        for t, v in h["POL"].items():
+            isi0[f"{k}-POL-{t}"] = rb(v)
+            if t == 0: pd = True
+        langkah.append(dict(barang=k, judul=f"Mulai {it['nama']}", isi={}, src=[f"{k}-POL-{t}" for t in h["POL"]],
+                            ket=f"<b>{it['nama']}</b>. Baris persediaan, penerimaan, dan pengiriman pesanan sudah terisi dari catatan MRP (sel hijau muda). "
+                                f"Biayanya {', '.join(info)}. " + ("" if not b.get("harga") else "Harga dibayar di minggu pesanan <b>dilepas</b>." if mode == "pesan" else "Harga dibayar di minggu barang <b>diterima</b>.")))
+        for t in range(0, N + 1):
+            pol = h["POL"].get(t, 0)
+            por = h["POR"][t] if t >= 1 else 0
+            oh = h["OH"][t] if t >= 1 else 0
+            q_bayar = pol if mode == "pesan" else por
+            sel_bayar = f"{k}-POL-{t}" if mode == "pesan" else f"{k}-POR-{t}"
+            dn = 0; srcdn = []
+            mg = "minggu " + str(t) if t else "sebelum minggu 1"
+            if b.get("harga") and q_bayar:
+                v = b["harga"] * q_bayar; dn += v
+                langkah.append(dict(barang=k, judul=f"{it['nama']}, harga {mg}", isi={f"{k}-HB-{t}": rb(v)}, src=[sel_bayar],
+                                    ket=f"{'Pesanan dilepas' if mode=='pesan' else 'Barang diterima'} {rb(q_bayar)} unit di {mg}. Harga = {satuan}{rb(b['harga'])} × {rb(q_bayar)} = <b>{satuan}{rb(v)}</b>."))
+                srcdn.append(f"{k}-HB-{t}")
+            if (b.get("pesan") or b.get("pesan_unit")) and pol:
+                if b.get("pesan"):
+                    v = b["pesan"]; kt = f"Ada satu pesanan dilepas di {mg}, jadi biaya pesan dibayar sekali = <b>{satuan}{rb(v)}</b>, berapa pun jumlah unitnya."
+                else:
+                    v = b["pesan_unit"] * pol; kt = f"Biaya pesan per unit, jadi {satuan}{rb(b['pesan_unit'])} × {rb(pol)} = <b>{satuan}{rb(v)}</b>."
+                dn += v
+                langkah.append(dict(barang=k, judul=f"{it['nama']}, biaya pesan {mg}", isi={f"{k}-BP-{t}": rb(v)}, src=[f"{k}-POL-{t}"], ket=kt))
+                srcdn.append(f"{k}-BP-{t}")
+            if b.get("simpan") and oh:
+                v = b["simpan"] * oh; dn += v
+                langkah.append(dict(barang=k, judul=f"{it['nama']}, biaya simpan {mg}", isi={f"{k}-BS-{t}": rb(round(v, 4))}, src=[f"{k}-OH-{t}"],
+                                    ket=f"Persediaan akhir {mg} = {rb(oh)} unit. Biaya simpan = {satuan}{rb(b['simpan'])} × {rb(oh)} = <b>{satuan}{rb(round(v,4))}</b>."))
+                srcdn.append(f"{k}-BS-{t}")
+            if b.get("rakit") and q_bayar:
+                v = b["rakit"] * q_bayar; dn += v
+                langkah.append(dict(barang=k, judul=f"{it['nama']}, biaya perakitan {mg}", isi={f"{k}-BR-{t}": rb(v)}, src=[sel_bayar],
+                                    ket=f"Barang dirakit sendiri, biaya perakitan = {satuan}{rb(b['rakit'])} × {rb(q_bayar)} = <b>{satuan}{rb(v)}</b>."))
+                srcdn.append(f"{k}-BR-{t}")
+            if dn:
+                if len(srcdn) > 1:
+                    kt = f"Jumlah {it['nama'].lower()} {mg} = jumlah biaya di kolom ini = <b>{satuan}{rb(round(dn,4))}</b>."
+                else:
+                    kt = f"Hanya ada satu biaya di kolom ini, jadi jumlah {mg} = <b>{satuan}{rb(round(dn,4))}</b>."
+                langkah.append(dict(barang=k, judul=f"{it['nama']}, dana {mg}", isi={f"{k}-DN-{t}": rb(round(dn, 4))}, src=srcdn, ket=kt))
+                tot[t] += dn; src_tot[t].append(f"{k}-DN-{t}")
+    if len(kode) > 1:
+        data.append(dict(kode="Σ", nama="Semua barang", info="jumlah dana per minggu", lv="–", baris=["DN"]))
+        for t in range(0, N + 1):
+            if tot[t]:
+                langkah.append(dict(barang="Σ", judul=f"Total dana minggu {t}", isi={f"Σ-DN-{t}": rb(round(tot[t], 4))}, src=src_tot[t],
+                                    ket=f"Dana yang disediakan minggu {t} = jumlah dana semua barang di kolom ini = <b>{satuan}{rb(round(tot[t],4))}</b>."))
+    semua = sorted({r for d in data for r in d["baris"]}, key=list(DLABEL).index)
+    return dict(t="mrp", id=id_ or "dana", judul=judul, minggu=N, pd=pd, awal=True, baris=[[r, DLABEL[r]] for r in semua],
+                barang=data, langkah=langkah, isi0=isi0, cat=cat, total=round(sum(tot.values()), 4))

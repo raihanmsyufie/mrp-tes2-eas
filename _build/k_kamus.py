@@ -39,7 +39,7 @@ def babak():
             [r"\(w_{global} = w_{lokal} \times w_{kriteria}\)", "Bobot subkriteria", "subkriteria di bawah kriteria", "Jumlah semua bobot global = 1"],
             [r"\(S_k = \sum w_{global} \times \text{nilai}_k\)", "Nilai akhir pemasok", "\"pilih supplier\", \"peringkat\"", "Terbesar jadi pemenang"],
             [r"\(\text{Skor} = \sum w_j \times x_{kj}\)", "Skor berbobot langsung", "bobot dan skor sudah diberikan", "Contoh MetalloTech"],
-            [r"\(CI = (\lambda_{maks} - n)/(n - 1)\), \(CR = CI/RI\)", "Cek konsistensi", "\"konsisten\", \"rasio konsistensi\"", "Di luar PPT, CR ≤ 0,1"],
+            [r"\(CI = (\lambda_{maks} - n)/(n - 1)\), \(CR = CI/RI\)", "Cek konsistensi", "\"konsisten\", \"rasio konsistensi\"", "Tambahan, CR ≤ 0,1"],
         ]),
         grup("5. Kinerja rantai pasok", [
             [r"\(ITO = \text{HPP atau penjualan} / \bar I\)  (8.1)", "Perputaran persediaan", "\"inventory turnover\", \"perputaran persediaan\"", "Pakai HPP kalau ada"],
@@ -57,8 +57,8 @@ def babak():
             [r"\(\text{rugi LT} = \Delta hari \times \% \times N \times \text{nilai pesanan}\)", "Dampak finansial lead time", "\"potensi kehilangan pendapatan\"", ""],
             [r"\(\text{rugi OFR} = \Delta OFR \times N \times \text{kompensasi}\)", "Dampak finansial pemenuhan", "\"biaya kompensasi\"", ""],
             [r"\(\text{rugi CPO} = \Delta CPO \times N\)", "Dampak biaya per pesanan", "\"cost per order\"", "Ketiganya dijumlah"],
-            [r"\(\text{weeks of supply} = I / (\text{HPP}/52)\)", "Lama persediaan cukup", "benchmark OEM (EAS 2021)", "Di luar PPT, Heizer dan Render"],
-            [r"\(\%\text{aset di persediaan} = I / \text{total aset}\)", "Beban persediaan pada aset", "benchmark OEM (EAS 2021)", "Di luar PPT"],
+            [r"\(\text{weeks of supply} = I / (\text{HPP}/52)\)", "Lama persediaan cukup", "kasus benchmark OEM", "Ukuran tambahan"],
+            [r"\(\%\text{aset di persediaan} = I / \text{total aset}\)", "Beban persediaan pada aset", "kasus benchmark OEM", "Ukuran tambahan"],
         ]),
         kartu("Daftar hafalan non-rumus", ul([
             "Tiga bahan MRP, yaitu JPI, struktur produk atau BOM, catatan persediaan.",

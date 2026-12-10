@@ -3,10 +3,9 @@ from k_umum import *
 
 def babak():
     L_ = []
-    L_.append(L("l-konsep", "Logistik, internal dan eksternal", "CPMK7 · PPT Konsep Dasar Logistik (Mike Prastuti, 2024)",
+    L_.append(L("l-konsep", "Logistik, internal dan eksternal", "CPMK7 · konsep dasar logistik",
         f"<p>Barang sudah dihitung dan pemasoknya sudah dipilih. Sekarang barang itu harus bergerak, dari pemasok ke gudang, dari gudang ke lini produksi, lalu ke pelanggan. {mark('Logistik adalah perencanaan, pelaksanaan, dan pengendalian aliran barang, jasa, dan informasi dari titik asal ke titik tujuan')}.</p>",
         [
-            kartu("Sumber materi", "<p class='j'>PPT CPMK7 tahun 2026 belum ada di folder, jadi babak ini memakai PPT 2024 dari dosen yang sama. Kalau PPT baru keluar, isinya dicocokkan lagi.</p>", "catat"),
             cerita("Tujuan logistik adalah membuat bahan baku, komponen, dan produk jadi tersedia <b>dalam jumlah tepat, waktu tepat, dan biaya optimal</b>. Cakupannya manajemen persediaan, transportasi, penyimpanan, distribusi, dan pengelolaan informasi di sepanjang rantai pasok.",
                    "Soal ujian sering meminta aktivitas logistik dipilah. <b>Logistik internal terjadi di dalam perusahaan</b>, sedangkan <b>logistik eksternal melibatkan pihak luar</b>, yaitu pemasok, pengangkut, gudang pihak ketiga, dan pelanggan."),
             tabel(["Logistik internal", "Logistik eksternal"], [

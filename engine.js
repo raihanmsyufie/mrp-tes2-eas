@@ -154,7 +154,7 @@
     for (let t = 1; t <= N; t++) kol.push([String(t), String(t)]);
     let h = `<div class="mrp kartu" data-id="${b.id}">${b.judul ? `<div class="jdl">${b.judul}</div>` : ""}`;
     h += `<div class="mrp-atas"><div class="mrp-kendali">
-      <button class="tbl alt" data-m="nol" title="Kosongkan tabel">Lembar kosong</button>
+      <button class="tbl alt" data-m="nol" title="Kembali ke awal">${b.isi0 ? "Ke awal" : "Lembar kosong"}</button>
       <button class="tbl alt" data-m="mundur" aria-label="Langkah sebelumnya">◀ Mundur</button>
       <button class="tbl" data-m="maju" aria-label="Langkah berikutnya">Maju ▶</button>
       <button class="tbl alt" data-m="barang">Selesaikan barang ini</button>
@@ -163,9 +163,10 @@
     h += `<div class="mrp-ket" aria-live="polite"></div></div>`;
     h += `<div class="gulir"><table class="mrp-t"><thead><tr><th class="brg"><span class="pjg">Barang</span><span class="pdk">#</span></th><th class="brs"><span class="pjg">Keterangan</span><span class="pdk">Baris</span></th>${kol.map((c) => `<th class="${c[1] === "Lewat" ? "lewat" : ""}">${c[1]}</th>`).join("")}</tr></thead><tbody>`;
     b.barang.forEach((x, xi) => {
-      b.baris.forEach(([r, lab], ri) => {
+      const brs = x.baris ? b.baris.filter(([r]) => x.baris.includes(r)) : b.baris;
+      brs.forEach(([r, lab], ri) => {
         h += `<tr class="${ri === 0 ? "awal-brg" : ""} ${xi % 2 ? "ganjil" : ""}">`;
-        if (ri === 0) h += `<th class="brg" rowspan="${b.baris.length}"><b>${esc(x.kode)}<span class="nm"> · ${esc(x.nama)}</span></b><small>${esc(x.info)}</small><small>Level ${x.lv}</small></th>`;
+        if (ri === 0) h += `<th class="brg" rowspan="${brs.length}"><b>${esc(x.kode)}<span class="nm"> · ${esc(x.nama)}</span></b><small>${esc(x.info)}</small><small>Level ${x.lv}</small></th>`;
         h += `<th class="brs"><span class="pjg">${lab}</span><span class="pdk" title="${lab}">${r}</span></th>`;
         kol.forEach(([c]) => {
           let t = c === "0a" ? "0" : c;
@@ -190,14 +191,17 @@
       const i = box._i;
       const isi = {};
       for (let k = 0; k < i; k++) Object.assign(isi, L[k].isi);
+      const nol = b.isi0 || {};
       box.querySelectorAll("td[data-c]").forEach((td) => {
         const c = td.dataset.c;
-        td.textContent = isi[c] !== undefined ? isi[c] : "";
+        td.textContent = isi[c] !== undefined ? isi[c] : nol[c] !== undefined ? nol[c] : "";
+        td.classList.toggle("bawa", nol[c] !== undefined);
         td.classList.remove("baru", "sumber");
       });
       const ket = box.querySelector(".mrp-ket");
       if (i === 0) {
-        ket.innerHTML = `<div class="mrp-hit">Lembar kosong · ${L.length} langkah</div><div>Kerangka tabel sudah siap seperti di kertas. Tekan <b>Maju</b> untuk mengisi sel satu per satu, urut barang dari level paling atas. Sel baru diberi warna kuning, sel yang dipakai untuk menghitungnya diberi bingkai hijau.</div>`;
+        ket.innerHTML = b.isi0 ? `<div class="mrp-hit">Awal · ${L.length} langkah</div><div>Sel hijau muda sudah terisi, yaitu hasil catatan MRP yang dibawa ke tabel ini. Tekan <b>Maju</b> untuk mengisi baris biaya satu per satu. Sel baru diberi warna kuning, sel yang dipakai untuk menghitungnya diberi bingkai hijau.</div>`
+          : `<div class="mrp-hit">Lembar kosong · ${L.length} langkah</div><div>Kerangka tabel sudah siap seperti di kertas. Tekan <b>Maju</b> untuk mengisi sel satu per satu, urut barang dari level paling atas. Sel baru diberi warna kuning, sel yang dipakai untuk menghitungnya diberi bingkai hijau.</div>`;
       } else {
         const s = L[i - 1];
         Object.keys(s.isi).forEach((c) => { const td = box.querySelector(`td[data-c="${c}"]`); if (td) td.classList.add("baru"); });

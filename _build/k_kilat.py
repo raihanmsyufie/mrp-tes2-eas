@@ -11,7 +11,7 @@ def babak():
         ], judul="Urutan kerja tiap nomor", kiri=[1]),
         tabel(["Angka", "Dari mana", "Nilai"], [
             ["Baut Jati Mandiri total", "4 × 800 + 2 × 200", "3.600"], ["Pesanan baut Jati Mandiri", "kelipatan 500", "1.000 di mg 3, 2.000 di mg 5"],
-            ["Bobot AHP WHS", "rata-rata baris", "0,163; 0,291; 0,422; 0,045; 0,079"], ["Nilai pemasok WHS", "Σ bobot × nilai", "0,418; 0,327; 0,248"],
+            ["Bobot AHP IndoMotor", "rata-rata baris", "0,163; 0,291; 0,422; 0,045; 0,079"], ["Nilai pemasok IndoMotor", "Σ bobot × nilai", "0,418; 0,327; 0,248"],
             ["LFL lawan EOQ satu komponen", "TC", "$700 lawan $775"], ["ITO dan OFR Perusahaan A", "1,5 juta/0,5 juta, 1.080/1.200", "3 kali, 90%"],
             ["DPMO Global Fulfillment", "200/50.000 dan 80/50.000", "4.000 jadi 1.600"], ["Dampak Transindo", "120 + 40 + 260", "Rp420 juta"],
         ], judul="Angka kunci untuk cek cepat", kiri=[1]),

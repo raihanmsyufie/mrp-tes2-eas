@@ -1,3 +1,4 @@
+import re
 import json
 from mrp import rb
 
@@ -51,7 +52,31 @@ def tabel(head, rows, judul=None, kiri=None, sorot=None):
     return d
 
 
+def ket_teks(b):
+    """'\\text{abc} = \\bar d \\times 52' menjadi 'abc = \\(\\bar d \\times 52\\)' supaya teksnya bisa patah baris"""
+    if "\\" not in b or "\\(" in b:
+        return b
+    bag = re.split(r"\\text\{([^}]*)\}", b)
+    out = []
+    for i, x in enumerate(bag):
+        if i % 2:
+            out.append(x)
+            continue
+        y = x.strip()
+        if not y:
+            out.append(x)
+        elif y == "=":
+            out.append(" = ")
+        else:
+            lead = "= " if y.startswith("=") else ""
+            y = y.lstrip("= ").strip()
+            out.append(f" {lead}\\({y}\\) ")
+    return re.sub(r"\s+", " ", "".join(out)).strip()
+
+
 def rumus(tex, judul=None, ket=None):
+    if ket:
+        ket = [(a, ket_teks(b)) for a, b in ket]
     d = dict(t="rumus", tex=tex)
     if judul:
         d["judul"] = judul
@@ -72,8 +97,66 @@ def uji(judul, baris):
     return dict(t="uji", judul=judul, baris=baris)
 
 
-def L(id_, judul, meta, kenapa, blok):
-    return dict(id=id_, judul=judul, meta=meta, kenapa=kenapa, blok=blok)
+def L(id_, judul, meta, kenapa, blok, p=None):
+    d = dict(id=id_, judul=judul, meta=meta, kenapa=kenapa, blok=blok)
+    if p:
+        d["p"] = p
+    return d
+
+
+def pr(b, nilai="O"):
+    """tandai blok Prioritas (P) atau Opsional (O)"""
+    b = dict(b)
+    b["pr"] = nilai
+    return b
+
+
+def cs(b, nilai="K"):
+    """tandai blok masuk cheat sheet, Krusial (K) atau Opsional (O)"""
+    b = dict(b)
+    b["cs"] = nilai
+    return b
+
+
+def peta(kolom, judul=None, cat=None):
+    d = dict(t="peta", kolom=[dict(judul=j, node=[{k: v for k, v in zip(("t", "sub", "ke", "p", "bentuk"), n) if v and not (k == "p" and v == "P")} for n in ns]) for j, ns in kolom])
+    if judul: d["judul"] = judul
+    if cat: d["cat"] = cat
+    return d
+
+
+def ubin(item, judul=None, susun="grid", atas=None, bawah=None, pusat=None, awal=0):
+    d = dict(t="ubin", susun=susun, awal=awal, item=[dict(k=k, sub=s, isi=i) for k, s, i in item])
+    for k, v in dict(judul=judul, atas=atas, bawah=bawah, pusat=pusat).items():
+        if v: d[k] = v
+    return d
+
+
+def kerangka(judul, langkah, contoh=None):
+    h = '<ol class="kertas">' + "".join(f"<li><span>{x}</span></li>" for x in langkah) + "</ol>"
+    if contoh:
+        h += f'<details><summary>Lihat contoh jawaban jadi</summary><div class="contoh j">{contoh}</div></details>'
+    return kartu(f"Kerangka jawaban · {judul}", h, "kerangka")
+
+
+def tahap(id_, head, rows, langkah, judul=None, isi0=None, cat=None, sorot=None, lab=1, awal=None):
+    """rows: baris tabel. Kolom < lab = label. Sel lain diisi lewat langkah: dict(isi={'r,c':v}, src=['r,c'], ket, judul)."""
+    d = dict(t="tahap", id=id_, head=head, rows=[[str(c) if c is not None else None for c in r] for r in rows], langkah=langkah, lab=lab)
+    for k, v in dict(judul=judul, isi0=isi0, cat=cat, sorot=sorot, awal=awal).items():
+        if v: d[k] = v
+    return d
+
+
+def kalk(var, out, judul=None, grafik=None, cat=None):
+    d = dict(t="kalk", var=[dict(zip(("n", "l", "min", "max", "step", "v", "fmt", "d"), v)) for v in var],
+             out=[dict(zip(("l", "f", "fmt", "d"), o)) for o in out])
+    for k, v in dict(judul=judul, grafik=grafik, cat=cat).items():
+        if v: d[k] = v
+    return d
+
+
+def buka(item, terbuka=False):
+    return dict(t="buka", item=[dict(judul=j, html=h) for j, h in item], terbuka=terbuka)
 
 
 def pct(x, d=1):

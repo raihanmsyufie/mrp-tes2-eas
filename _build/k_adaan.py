@@ -102,8 +102,8 @@ def babak():
                "Hitung nilai berbobot ketiga calon pemasok.",
                "Tentukan pemasok yang terpilih dan urutannya."]
         dit = [mark(d) if i + 1 in fokus else d for i, d in enumerate(dit)]
-        return kartu_soal("Perusahaan WHS memilih pemasok lampu depan", [
-            "Perusahaan WHS merakit sepeda motor dan sedang memperluas pabrik. WHS mengevaluasi <b>tiga calon pemasok lampu depan</b>. Model motor berganti tiap 2 sampai 3 tahun sehingga desain lampu ikut berubah. Rapat bagian produksi, pembelian, teknik, pemasaran, dan keuangan menghasilkan <b>lima kriteria</b> beserta subkriterianya.",
+        return kartu_soal("PT IndoMotor memilih pemasok lampu depan", [
+            "PT IndoMotor merakit sepeda motor dan sedang memperluas pabrik. IndoMotor mengevaluasi <b>tiga calon pemasok lampu depan</b>. Model motor berganti tiap 2 sampai 3 tahun sehingga desain lampu ikut berubah. Rapat bagian produksi, pembelian, teknik, pemasaran, dan keuangan menghasilkan <b>lima kriteria</b> beserta subkriterianya.",
             "Hasil konsensus manajer untuk perbandingan berpasangan antarkriteria (skala 1 sampai 9) diberikan di tabel kedua. Bobot lokal subkriteria dan nilai tiap pemasok di tiap subkriteria sudah dihitung dari matriks perbandingan berpasangan masing-masing, hasilnya diberikan di tabel ketiga."],
             tabel=[("Kriteria dan subkriteria", ["Kriteria", "Subkriteria", "Yang dinilai"], [
                         ["Inovasi", "Teknologi, tim R&D", "Kemampuan merancang lampu baru"], ["Waktu kirim", "Jarak, kapasitas, histori", "Jarak, kapasitas produksi, histori ketepatan kirim"],
@@ -115,8 +115,8 @@ def babak():
                         [[s_[0], s_[1], rb(round(lokal[s_[1]], 3)), rb(s_[3][0]), rb(s_[3][1]), rb(s_[3][2])] for s_ in sub])],
             ditanya=dit, catatan="Butir yang distabilo adalah butir yang dikerjakan di langkah ini.")
 
-    L_.append(L("p-ahp1", "AHP langkah 1 sampai 3, bobot kriteria", "Kasus perusahaan WHS · butir 1",
-        f"<p>Perusahaan WHS harus memilih satu dari tiga pemasok lampu depan dengan lima kriteria yang tidak sama penting. {mark('AHP mengubah penilaian berpasangan para manajer menjadi bobot angka')}.</p>",
+    L_.append(L("p-ahp1", "AHP langkah 1 sampai 3, bobot kriteria", "Kasus PT IndoMotor · butir 1",
+        f"<p>PT IndoMotor harus memilih satu dari tiga pemasok lampu depan dengan lima kriteria yang tidak sama penting. {mark('AHP mengubah penilaian berpasangan para manajer menjadi bobot angka')}.</p>",
         [
             soal_whs([1]),
             tabel(["Langkah", "Isi"], [[1, "Tentukan kriteria pemilihan"], [2, "Tentukan bobot tiap kriteria"], [3, "Identifikasi alternatif pemasok"],
@@ -127,7 +127,7 @@ def babak():
             dict(t="ahp", id="ahp-whs", nama=NAMA, singkat=["C1", "C2", "C3", "C4", "C5"], A=AK["A"],
                  cat="Nilai awal adalah matriks soal. Bobotnya 0,163; 0,291; 0,422; 0,045; 0,079. Kualitas paling penting, lalu waktu kirim."),
             rumus(r"\begin{aligned} \text{jumlah kolom inovasi} &= 1 + 3 + 3 + \tfrac15 + \tfrac13 = 7{,}53 \\ n_{11} &= 1 / 7{,}53 = 0{,}133 \\ w_{\text{inovasi}} &= (0{,}133 + 0{,}071 + 0{,}161 + 0{,}238 + 0{,}209)/5 = 0{,}163 \end{aligned}", "Contoh hitung bobot inovasi"),
-            kartu("Rasio konsistensi (tambahan)", "<p class='j'>AHP bisa memeriksa apakah penilaian berpasangan saling konsisten lewat CR = CI/RI, dengan CI = (λ maks − n)/(n − 1). Penilaian dianggap konsisten kalau CR ≤ 0,1. Matriks WHS punya CR 0,085, jadi konsisten. Cukup dihitung kalau soal meminta.</p>"),
+            kartu("Rasio konsistensi (tambahan)", "<p class='j'>AHP bisa memeriksa apakah penilaian berpasangan saling konsisten lewat CR = CI/RI, dengan CI = (λ maks − n)/(n − 1). Penilaian dianggap konsisten kalau CR ≤ 0,1. Matriks IndoMotor punya CR 0,085, jadi konsisten. Cukup dihitung kalau soal meminta.</p>"),
             jebak(["Normalisasi membagi dengan <b>jumlah kolom</b>, bukan jumlah baris.", "Pecahan ditulis sebagai desimal saat menjumlah. 1/3 = 0,333 dan 1/7 = 0,143."]),
             latihan([("Berapa jumlah kolom waktu kirim? Isi 2 desimal.", 4.68, 0.011, "1/3 + 1 + 3 + 1/7 + 1/5 = 4,68.", ""),
                      ("Berapa bobot kualitas?", 0.422, 0.002, "Rata-rata baris kualitas yang sudah dinormalisasi = 0,422.", "")]),
@@ -135,7 +135,7 @@ def babak():
         ]))
 
     glob_rows = [[s_[0], s_[1], rb(round(lokal[s_[1]], 3)), rb(krit_w[s_[0]]), f"{rb(round(lokal[s_[1]],3))} × {rb(krit_w[s_[0]])}", mark(rb(s_[2]))] for s_ in sub]
-    L_.append(L("p-ahp2", "AHP langkah 4, bobot global subkriteria", "Kasus perusahaan WHS · butir 2",
+    L_.append(L("p-ahp2", "AHP langkah 4, bobot global subkriteria", "Kasus PT IndoMotor · butir 2",
         f"<p>Tiap kriteria punya subkriteria dengan bobot lokalnya sendiri. {mark('Bobot lokal subkriteria dikali bobot kriteria induknya menjadi bobot global')}, dan seluruh bobot global berjumlah 1.</p>",
         [
             soal_whs([2]),
@@ -152,7 +152,7 @@ def babak():
     rows = [[s_[1], mark(rb(s_[2])), rb(s_[3][0]), rb(s_[3][1]), rb(s_[3][2]), rb(round(s_[2] * s_[3][0], 3)), rb(round(s_[2] * s_[3][1], 3)), rb(round(s_[2] * s_[3][2], 3))] for s_ in sub]
     rows.append(["<b>Jumlah</b>", "1", "", "", "", f"<b>{rb(round(agg[0],3))}</b>", f"<b>{rb(round(agg[1],3))}</b>", f"<b>{rb(round(agg[2],3))}</b>"])
     mt = H["metallo"]
-    L_.append(L("p-ahp3", "AHP langkah 5 dan 6, memilih pemenang", "Kasus perusahaan WHS · butir 3 dan 4",
+    L_.append(L("p-ahp3", "AHP langkah 5 dan 6, memilih pemenang", "Kasus PT IndoMotor · butir 3 dan 4",
         f"<p>Nilai tiap pemasok di tiap subkriteria didapat dengan cara yang sama seperti bobot, yaitu matriks berpasangan lalu normalisasi. {mark('Nilai akhir pemasok adalah jumlah bobot global dikali nilai pemasok di subkriteria itu')}.</p>",
         [
             soal_whs([3, 4]),

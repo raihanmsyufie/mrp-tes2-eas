@@ -11,6 +11,8 @@
   let selesai = new Set(simpan.get(KUNCI + "-selesai", []));
   let sep = simpan.get(KUNCI + "-sep", ",");
   let modeRumus = false;
+  let modeP = simpan.get(KUNCI + "-modep", false);
+  const PR = { P: "Prioritas", O: "Opsional" }, CS = { K: "Krusial", O: "Opsional" };
 
   // daftar langkah datar
   const LANGKAH = [];
@@ -122,7 +124,168 @@
     pohon: (b) => blokPohon(b),
     mrp: (b) => blokMrp(b),
     ahp: (b) => blokAhp(b),
+    peta: (b) => blokPeta(b),
+    ubin: (b) => blokUbin(b),
+    tahap: (b) => blokTahap(b),
+    kalk: (b) => blokKalk(b),
+    buka: (b) => `<div class="buka">${b.item.map((x, i) => `${i ? '<div class="panah-v" aria-hidden="true"></div>' : ""}<details ${b.terbuka ? "open" : ""}><summary><span class="bk-no">${i + 1}</span><span>${x.judul}</span></summary><div class="bk-isi">${x.html}</div></details>`).join("")}</div>`,
   };
+  function bungkus(b) {
+    const isi = RENDER[b.t](b);
+    if (!b.pr && !b.cs) return isi;
+    const chip = [b.pr ? `<span class="chip chip-${b.pr}">${PR[b.pr]}</span>` : "", b.cs && !b.pr ? `<span class="chip chip-cs">Cheat sheet · ${CS[b.cs]}</span>` : ""].join("");
+    return `<div class="blk ${b.pr ? "pr-" + b.pr : ""}"><div class="chips">${chip}</div>${isi}</div>`;
+  }
+
+  // ---------- peta alir yang bisa diklik ----------
+  function blokPeta(b) {
+    let h = `<div class="kartu peta-k">${b.judul ? `<div class="jdl">${b.judul}</div>` : ""}<div class="peta">`;
+    b.kolom.forEach((k) => {
+      h += `<div class="peta-kol"><div class="peta-jd">${k.judul}</div>`;
+      k.node.forEach((n, i) => {
+        if (i) h += `<div class="panah-v" aria-hidden="true"></div>`;
+        h += `<a class="simpul-p ${n.bentuk === "tanya" ? "tanya" : ""} ${n.p === "O" ? "pr-O" : ""}" href="#${n.ke}"><b>${n.t}</b>${n.sub ? `<small>${n.sub}</small>` : ""}${n.p ? `<span class="chip chip-${n.p}">${PR[n.p]}</span>` : ""}</a>`;
+      });
+      h += `</div>`;
+    });
+    return h + `</div>${b.cat ? `<div class="j cat-p">${b.cat}</div>` : ""}</div>`;
+  }
+
+  // ---------- ubin: visual teori yang bisa diklik ----------
+  function blokUbin(b) {
+    const id = "u" + Math.random().toString(36).slice(2, 8);
+    let h = `<div class="kartu ubin-k" id="${id}">${b.judul ? `<div class="jdl">${b.judul}</div>` : ""}`;
+    if (b.atas) h += `<div class="ubin-atas">${b.atas}</div>`;
+    h += `<div class="ubin ubin-${b.susun || "grid"}">`;
+    if (b.susun === "roda" && b.pusat) h += `<div class="ubin-pusat">${b.pusat}</div>`;
+    b.item.forEach((x, i) => {
+      if (i && b.susun === "rantai") h += `<span class="panah-h" aria-hidden="true">→</span>`;
+      h += `<button class="ub ${i === (b.awal || 0) ? "aktif" : ""}" data-ub="${i}" style="${b.susun === "tangga" ? `width:${55 + (45 * i) / Math.max(1, b.item.length - 1)}%` : ""}"><b>${x.k}</b>${x.sub ? `<small>${x.sub}</small>` : ""}</button>`;
+    });
+    h += `</div>`;
+    if (b.bawah) h += `<div class="ubin-atas">${b.bawah}</div>`;
+    h += `<div class="ubin-isi" aria-live="polite">${b.item[b.awal || 0].isi}</div>`;
+    UBIN[id] = b;
+    return h + `</div>`;
+  }
+  const UBIN = {};
+
+  // ---------- tabel bertahap umum ----------
+  const TAHAP = {};
+  function blokTahap(b) {
+    TAHAP[b.id] = b;
+    let h = `<div class="tahap kartu" data-id="${b.id}">${b.judul ? `<div class="jdl">${b.judul}</div>` : ""}`;
+    h += `<div class="mrp-atas"><div class="mrp-kendali">
+      <button class="tbl alt" data-m="nol">Ke awal</button>
+      <button class="tbl alt" data-m="mundur">◀ Mundur</button>
+      <button class="tbl" data-m="maju">Maju ▶</button>
+      <button class="tbl alt" data-m="semua">Isi semua</button></div><div class="mrp-ket" aria-live="polite"></div></div>`;
+    h += `<div class="gulir"><table class="t tahap-t"><thead><tr>${b.head.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>`;
+    b.rows.forEach((r, i) => {
+      h += `<tr class="${(b.sorot || []).includes(i) ? "sorot" : ""}">${r.map((c, j) => (j < (b.lab || 1) ? `<th class="kiri">${c}</th>` : `<td data-c="${i},${j}" class="${c === null ? "mati" : ""}"></td>`)).join("")}</tr>`;
+    });
+    h += `</tbody></table></div>${b.cat ? `<div class="j" style="margin-top:12px">${b.cat}</div>` : ""}</div>`;
+    return h;
+  }
+  function pasangTahap(box) {
+    const b = TAHAP[box.dataset.id];
+    const L = b.langkah;
+    box._i = 0;
+    const tampil = () => {
+      const i = box._i, isi = Object.assign({}, b.isi0 || {});
+      for (let k = 0; k < i; k++) Object.assign(isi, L[k].isi);
+      box.querySelectorAll("td[data-c]").forEach((td) => {
+        const c = td.dataset.c;
+        td.innerHTML = isi[c] !== undefined ? isi[c] : "";
+        td.classList.toggle("bawa", (b.isi0 || {})[c] !== undefined);
+        td.classList.remove("baru", "sumber");
+      });
+      const ket = box.querySelector(".mrp-ket");
+      if (i === 0) ket.innerHTML = `<div class="mrp-hit">Awal · ${L.length} langkah</div><div>${b.awal || "Tekan <b>Maju</b> untuk mengisi sel satu per satu. Sel baru kuning, sel yang dipakai untuk menghitungnya berbingkai hijau."}</div>`;
+      else {
+        const s = L[i - 1];
+        Object.keys(s.isi).forEach((c) => box.querySelector(`td[data-c="${c}"]`)?.classList.add("baru"));
+        (s.src || []).forEach((c) => box.querySelector(`td[data-c="${c}"]`)?.classList.add("sumber"));
+        ket.innerHTML = `<div class="mrp-hit">Langkah ${i} dari ${L.length}${s.judul ? " · " + s.judul : ""}</div><div>${s.ket}</div>`;
+      }
+      box.querySelector('[data-m="mundur"]').disabled = i === 0;
+      box.querySelector('[data-m="maju"]').disabled = i === L.length;
+      ketikMath(box.querySelector(".mrp-ket"));
+      ketikMath(box.querySelector("tbody"));
+    };
+    box.addEventListener("click", (e) => {
+      const m = e.target.closest("[data-m]");
+      if (!m) return;
+      const a = m.dataset.m;
+      if (a === "nol") box._i = 0;
+      if (a === "mundur") box._i = Math.max(0, box._i - 1);
+      if (a === "maju") box._i = Math.min(L.length, box._i + 1);
+      if (a === "semua") box._i = L.length;
+      tampil();
+    });
+    tampil();
+  }
+
+  // ---------- kalkulator geser ----------
+  const KALK = {};
+  const fmtK = (x, f, d) => {
+    if (!isFinite(x)) return "–";
+    const dd = d === undefined ? 2 : d;
+    const t = (v) => (v < 0 ? "−" : "") + Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: dd, maximumFractionDigits: dd });
+    if (f === "rp") return "Rp" + t(x);
+    if (f === "usd") return "$" + t(x);
+    if (f === "pct") return t(x * 100) + "%";
+    return t(x);
+  };
+  function blokKalk(b) {
+    const id = "k" + Math.random().toString(36).slice(2, 8);
+    KALK[id] = b;
+    let h = `<div class="kartu kalk" id="${id}">${b.judul ? `<div class="jdl">${b.judul}</div>` : ""}<div class="kalk-var">`;
+    b.var.forEach((v) => {
+      h += `<label class="kv"><span>${v.l}</span><input type="range" min="${v.min}" max="${v.max}" step="${v.step}" value="${v.v}" data-n="${v.n}" aria-label="${v.l}"><output data-o="${v.n}"></output></label>`;
+    });
+    h += `</div>${b.grafik ? `<div class="kalk-graf"></div>` : ""}<div class="kpi kalk-out"></div>${b.cat ? `<div class="j">${b.cat}</div>` : ""}</div>`;
+    return h;
+  }
+  function pasangKalk(box) {
+    const b = KALK[box.id];
+    const hitung = () => {
+      const V = {};
+      box.querySelectorAll("input[data-n]").forEach((x) => (V[x.dataset.n] = +x.value));
+      b.var.forEach((v) => (box.querySelector(`[data-o="${v.n}"]`).textContent = fmtK(V[v.n], v.fmt, v.d)));
+      const ev = (f, ext) => { const S = Object.assign({}, V, ext || {}); return Function(...Object.keys(S), "return " + f)(...Object.values(S)); };
+      box.querySelector(".kalk-out").innerHTML = b.out.map((o) => { const x = ev(o.f); return `<div><b>${o.teks ? ev(o.teks) : fmtK(x, o.fmt, o.d)}</b><span>${o.l}</span></div>`; }).join("");
+      if (b.grafik) {
+        const g = b.grafik, W = 560, Hh = 230, pl = 64, pr = 18, pt = 26, pb = 36;
+        const x0 = g.xmin, x1 = g.xmax, n = 60;
+        const ser = g.garis.map((s) => { const pts = []; for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; pts.push([x, ev(s.f, { [g.x]: x })]); } return pts; });
+        const ys = ser.flat().map((p) => p[1]); const y0 = Math.min(0, ...ys), y1 = Math.max(...ys) * 1.05;
+        const X = (x) => pl + ((x - x0) / (x1 - x0)) * (W - pl - pr), Y = (y) => Hh - pb - ((y - y0) / (y1 - y0)) * (Hh - pt - pb);
+        const warna = ["var(--k1)", "var(--k2)", "var(--k3)"];
+        let svg = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${g.judul || "grafik"}"><rect x="${pl}" y="${pt}" width="${W - pl - pr}" height="${Hh - pt - pb}" fill="none" stroke="var(--sf2)"/>`;
+        for (let i = 0; i <= 4; i++) { const yv = y0 + ((y1 - y0) * i) / 4; svg += `<line x1="${pl}" x2="${W - pr}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--sf2)"/><text x="${pl - 6}" y="${Y(yv) + 4}" text-anchor="end" class="ax">${fmtK(yv / (g.skala || 1), "", 0)}</text>`; }
+        for (let i = 0; i <= 4; i++) { const xv = x0 + ((x1 - x0) * i) / 4; svg += `<text x="${X(xv)}" y="${Hh - pb + 16}" text-anchor="middle" class="ax">${fmtK(xv / (g.skalax || 1), "", 0)}</text>`; }
+        ser.forEach((pts, i) => { svg += `<polyline fill="none" stroke="${warna[i]}" stroke-width="2.4" points="${pts.map((p) => X(p[0]) + "," + Y(p[1])).join(" ")}"/>`; const l = pts[pts.length - 1]; svg += `<text x="${X(l[0]) - 4}" y="${Y(l[1]) - 8}" text-anchor="end" class="lbl-g" fill="${warna[i]}">${g.garis[i].l}</text>`; });
+        const xc = V[g.x]; if (xc >= x0 && xc <= x1) { svg += `<line x1="${X(xc)}" x2="${X(xc)}" y1="${pt}" y2="${Hh - pb}" stroke="var(--mu)" stroke-dasharray="4 4"/>`; ser.forEach((pts, i) => { svg += `<circle cx="${X(xc)}" cy="${Y(ev(g.garis[i].f, { [g.x]: xc }))}" r="5" fill="${warna[i]}" stroke="var(--sf)" stroke-width="2"/>`; }); }
+        svg += `<text x="${(pl + W - pr) / 2}" y="${Hh - 4}" text-anchor="middle" class="ax">${g.xl || ""}</text><text x="${pl}" y="16" class="ax">${g.yl || ""}</text></svg>`;
+        box.querySelector(".kalk-graf").innerHTML = svg;
+      }
+    };
+    box.addEventListener("input", hitung);
+    hitung();
+  }
+  function pasangUbin(box) {
+    const b = UBIN[box.id];
+    box.addEventListener("click", (e) => {
+      const u = e.target.closest("[data-ub]");
+      if (!u) return;
+      box.querySelectorAll(".ub").forEach((x) => x.classList.toggle("aktif", x === u));
+      const isi = box.querySelector(".ubin-isi");
+      isi.innerHTML = b.item[+u.dataset.ub].isi;
+      ketikMath(isi);
+    });
+  }
+  function ketikMath(el) { if (el && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(() => {}); }
 
   // ---------- blok MRP, pohon, AHP ----------
   // pohon struktur produk
@@ -305,13 +468,14 @@
 
   // ---------- halaman ----------
   function renderNav(aktif) {
-    const total = LANGKAH.filter((l) => l.no).length;
-    const sdh = LANGKAH.filter((l) => l.no && selesai.has(l.id)).length;
-    let h = `<div class="kemajuan">${sdh} dari ${total} langkah selesai<div class="batang"><i style="width:${(100 * sdh) / total}%"></i></div></div>`;
+    const hit = LANGKAH.filter((l) => l.no && (!modeP || l.p !== "O"));
+    const total = hit.length;
+    const sdh = hit.filter((l) => selesai.has(l.id)).length;
+    let h = `<div class="kemajuan">${sdh} dari ${total} langkah${modeP ? " prioritas" : ""} selesai<div class="batang"><i style="width:${(100 * sdh) / total}%"></i></div></div>`;
     K.babak.forEach((b) => {
       h += `<div class="nav-babak"><a href="#${b.langkah[0].id}">${b.judul}</a><ol>`;
       b.langkah.forEach((l) => {
-        h += `<li><a href="#${l.id}" class="${l.id === aktif ? "aktif" : ""} ${selesai.has(l.id) ? "selesai" : ""}"><span class="no">${l.no}</span><span>${l.judul}</span></a></li>`;
+        h += `<li class="${l.p === "O" ? "nav-o" : ""}"><a href="#${l.id}" class="${l.id === aktif ? "aktif" : ""} ${selesai.has(l.id) ? "selesai" : ""}"><span class="no">${l.no}</span><span>${l.judul}${l.p ? ` <i class="bd bd-${l.p}" title="${PR[l.p]}">${l.p}</i>` : ""}</span></a></li>`;
       });
       h += "</ol></div>";
     });
@@ -322,10 +486,14 @@
     const id = (location.hash || "#peta").slice(1);
     const L = cari(id);
     const i = LANGKAH.indexOf(L);
-    const prev = LANGKAH[i - 1], next = LANGKAH[i + 1];
-    let h = `<div class="kepala"><h1>${L.judul}</h1>${L.meta ? `<div class="meta">${L.meta}</div>` : ""}</div>`;
+    const tampak = (l) => !modeP || l.p !== "O";
+    let prev = null, next = null;
+    for (let j = i - 1; j >= 0; j--) if (tampak(LANGKAH[j])) { prev = LANGKAH[j]; break; }
+    for (let j = i + 1; j < LANGKAH.length; j++) if (tampak(LANGKAH[j])) { next = LANGKAH[j]; break; }
+    let h = `<div class="kepala"><h1>${L.judul}</h1>${L.meta || L.p ? `<div class="meta">${L.p ? `<span class="chip chip-${L.p}">${PR[L.p]}</span> ` : ""}${L.meta || ""}</div>` : ""}</div>`;
+    if (modeP && L.p === "O") h += `<div class="kartu info-o j">Langkah ini bertanda Opsional dan sedang disembunyikan dari menu karena Mode prioritas menyala. Isinya tetap bisa dibaca di sini.</div>`;
     if (L.kenapa) h += `<div class="kenapa j">${L.kenapa}</div>`;
-    (L.blok || []).forEach((b) => { h += RENDER[b.t](b); });
+    (L.blok || []).forEach((b) => { h += bungkus(b); });
     h += `<div class="bawah">${prev ? `<a class="tbl alt" href="#${prev.id}">Sebelumnya</a>` : "<span></span>"}
       <div class="tengah">${L.no ? `<button class="tbl ${selesai.has(L.id) ? "alt" : ""}" data-selesai>${selesai.has(L.id) ? "Sudah ditandai selesai" : "Tandai selesai lalu lanjut"}</button>` : ""}</div>
       ${next ? `<a class="tbl" href="#${next.id}">Lanjut: ${next.no || ""} ${next.judul}</a>` : "<span></span>"}</div>`;
@@ -338,6 +506,9 @@
     document.body.classList.remove("menu-buka");
     isi.querySelectorAll(".mrp").forEach(pasangMrp);
     isi.querySelectorAll(".ahp").forEach(pasangAhp);
+    isi.querySelectorAll(".tahap").forEach(pasangTahap);
+    isi.querySelectorAll(".kalk").forEach(pasangKalk);
+    isi.querySelectorAll(".ubin-k").forEach(pasangUbin);
     requestAnimationFrame(() => setTimeout(() => isi.querySelectorAll(".mark").forEach((m) => m.classList.add("on")), 120));
     const ketik = () => window.MathJax && MathJax.typesetPromise ? MathJax.typesetPromise([isi]).catch(() => {}) : setTimeout(ketik, 200);
     ketik();
@@ -380,6 +551,13 @@
     }
     if (e.target.closest("#tbl-menu")) document.body.classList.toggle("menu-buka");
   });
+  const skP = document.getElementById("sk-prio");
+  if (skP) {
+    skP.checked = modeP;
+    document.body.classList.toggle("mode-p", modeP);
+    skP.addEventListener("change", () => { modeP = skP.checked; simpan.set(KUNCI + "-modep", modeP); document.body.classList.toggle("mode-p", modeP); render(); });
+  }
+  window.addEventListener("beforeprint", () => document.querySelectorAll("details").forEach((d) => (d.open = true)));
   window.addEventListener("hashchange", render);
   render();
 }

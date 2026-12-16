@@ -30,6 +30,8 @@ def lot_teks(lot):
         return "LFL"
     if lot[0] == "eoq":
         return f"EOQ {rb(lot[1])}"
+    if lot[0] == "poq":
+        return f"POQ tiap {rb(lot[1])} minggu"
     return f"kelipatan {rb(lot[1])}"
 
 
@@ -99,12 +101,19 @@ def hitung(P, bruto=False):
                     GR[t] += q * v
                     src_gr[t].append(sel(p, "POL", t))
                     ket_gr[t].append(f"{rb(q)} × pengiriman pesanan {items[p]['nama'].lower()} minggu {t} ({rb(v)}) = {rb(q*v)}")
+        poq_cakup = {}
+        for t in range(1, N + 1):
             SR[t] = sr.get(t, 0)
             avail = OH[t - 1] + SR[t]
             need = GR[t] + ss - avail
             if need > 0:
                 NR[t] = need
-                POR[t] = terapkan_lot(need, lot)
+                if lot[0] == "poq":
+                    ikut = list(range(t + 1, min(N, t + lot[1] - 1) + 1))
+                    POR[t] = need + sum(GR[u] for u in ikut)
+                    poq_cakup[t] = ikut
+                else:
+                    POR[t] = terapkan_lot(need, lot)
             OH[t] = avail + POR[t] - GR[t]
             if POR[t]:
                 tl = t - lt
@@ -178,6 +187,12 @@ def hitung(P, bruto=False):
                                         f"Kebutuhan neto = {rb(GR[t])}{ssk} − {rb(avail)} = <b>{rb(NR[t])}</b>."))
                 if lot[0] == "lfl":
                     kl = f"Ukuran lot LFL, jadi yang diterima tepat sebesar kebutuhan neto, <b>{rb(POR[t])}</b>."
+                elif lot[0] == "poq":
+                    ik = poq_cakup[t]
+                    rinci = " + ".join([rb(NR[t])] + [rb(GR[u]) for u in ik])
+                    rentang = f"minggu {t}" + (f" sampai {ik[-1]}" if ik else "")
+                    kl = (f"Ukuran lot POQ, satu pesanan menutup {rb(lot[1])} minggu sekaligus, yaitu {rentang}. "
+                          f"Yang diterima = kebutuhan neto minggu ini + kebutuhan bruto minggu berikutnya dalam jendela = {rinci} = <b>{rb(POR[t])}</b>.")
                 elif lot[0] == "eoq":
                     q = lot[1]
                     kl = (f"Ukuran lot EOQ = {rb(q)}. Setiap kali kurang, yang dipesan satu lot EOQ penuh, bukan sebesar kekurangannya. "
